@@ -1,0 +1,332 @@
+{
+  "benchmark_names": [
+    "extensivity",
+    "rotational_sym",
+    "jacobian_sym",
+    "lattice_consts",
+    "phonons_diamond",
+    "DMC_ICE13",
+    "X23"
+  ],
+  "benchmarks": {
+    "extensivity": {
+      "primary_metric": "\u0394E",
+      "scores": {
+        "mace-mp-0a": 0.9999999995452526,
+        "mace-mp-0b3": 0.9999999999545253,
+        "mace-mpa-0": 0.9999999999317879
+      },
+      "metrics": {
+        "mace-mp-0a": 4.547473508864641e-09,
+        "mace-mp-0b3": 4.547473508864641e-10,
+        "mace-mpa-0": 6.821210263296962e-10
+      },
+      "score_spread": 4.092726157978177e-10,
+      "metric_max_over_min": 10.0,
+      "floor_clipped_count": 0,
+      "ceiling_saturated": true,
+      "best_to_worst_by_metric": [
+        "mace-mp-0b3",
+        "mace-mpa-0",
+        "mace-mp-0a"
+      ],
+      "perf_vec": [
+        -4.547473508864641e-09,
+        -4.547473508864641e-10,
+        -6.821210263296962e-10
+      ]
+    },
+    "rotational_sym": {
+      "primary_metric": "Max \u0394E",
+      "scores": {
+        "mace-mp-0a": 0.9999999999993651,
+        "mace-mp-0b3": 0.9999999999967152,
+        "mace-mpa-0": 0.9999999999971138
+      },
+      "metrics": {
+        "mace-mp-0a": 2.3684757858670005e-12,
+        "mace-mp-0b3": 1.2434497875801753e-11,
+        "mace-mpa-0": 1.0658141036401503e-11
+      },
+      "score_spread": 2.6498803151753236e-12,
+      "metric_max_over_min": 5.25,
+      "floor_clipped_count": 0,
+      "ceiling_saturated": true,
+      "best_to_worst_by_metric": [
+        "mace-mp-0a",
+        "mace-mpa-0",
+        "mace-mp-0b3"
+      ],
+      "perf_vec": [
+        -2.3684757858670005e-12,
+        -1.2434497875801753e-11,
+        -1.0658141036401503e-11
+      ]
+    },
+    "jacobian_sym": {
+      "primary_metric": "mean lambda",
+      "scores": {
+        "mace-mp-0a": 0.9984109349648084,
+        "mace-mp-0b3": 0.9935890327130994,
+        "mace-mpa-0": 0.9934797184045348
+      },
+      "metrics": {
+        "mace-mp-0a": 3.365826881230923e-06,
+        "mace-mp-0b3": 5.144891520129719e-06,
+        "mace-mpa-0": 5.411955953190386e-06
+      },
+      "score_spread": 0.004931216560273621,
+      "metric_max_over_min": 1.608,
+      "floor_clipped_count": 0,
+      "ceiling_saturated": true,
+      "best_to_worst_by_metric": [
+        "mace-mp-0a",
+        "mace-mp-0b3",
+        "mace-mpa-0"
+      ],
+      "perf_vec": [
+        -3.365826881230923e-06,
+        -5.144891520129719e-06,
+        -5.411955953190386e-06
+      ]
+    },
+    "lattice_consts": {
+      "primary_metric": "MAE (Experimental)",
+      "scores": {
+        "mace-mp-0a": 0.7466032273298403,
+        "mace-mp-0b3": 0.7461141011962892,
+        "mace-mpa-0": 0.5172029258554195
+      },
+      "metrics": {
+        "mace-mp-0a": 0.05067935453403194,
+        "mace-mp-0b3": 0.05077717976074216,
+        "mace-mpa-0": 0.0965594148289161
+      },
+      "score_spread": 0.2294003014744208,
+      "metric_max_over_min": 1.905,
+      "floor_clipped_count": 0,
+      "ceiling_saturated": false,
+      "best_to_worst_by_metric": [
+        "mace-mp-0a",
+        "mace-mp-0b3",
+        "mace-mpa-0"
+      ],
+      "perf_vec": [
+        -0.05067935453403194,
+        -0.05077717976074216,
+        -0.0965594148289161
+      ]
+    },
+    "phonons_diamond": {
+      "primary_metric": "Band MAE",
+      "scores": {
+        "mace-mp-0a": 0.0,
+        "mace-mp-0b3": 0.023703814979333198,
+        "mace-mpa-0": 0.14446809307422034
+      },
+      "metrics": {
+        "mace-mp-0a": 3.9128738013921054,
+        "mace-mp-0b3": 1.4809692236757679,
+        "mace-mpa-0": 0.899345645137963
+      },
+      "score_spread": 0.14446809307422034,
+      "metric_max_over_min": 4.351,
+      "floor_clipped_count": 1,
+      "ceiling_saturated": false,
+      "best_to_worst_by_metric": [
+        "mace-mpa-0",
+        "mace-mp-0b3",
+        "mace-mp-0a"
+      ],
+      "perf_vec": [
+        -3.9128738013921054,
+        -1.4809692236757679,
+        -0.899345645137963
+      ]
+    },
+    "DMC_ICE13": {
+      "primary_metric": "MAE",
+      "scores": {
+        "mace-mp-0a": 0.40208759086555007,
+        "mace-mp-0b3": 0.0,
+        "mace-mpa-0": 0.0
+      },
+      "metrics": {
+        "mace-mp-0a": 59.791240913444994,
+        "mace-mp-0b3": 204.653260136924,
+        "mace-mpa-0": 429.39662534163443
+      },
+      "score_spread": 0.40208759086555007,
+      "metric_max_over_min": 7.182,
+      "floor_clipped_count": 2,
+      "ceiling_saturated": false,
+      "best_to_worst_by_metric": [
+        "mace-mp-0a",
+        "mace-mp-0b3",
+        "mace-mpa-0"
+      ],
+      "perf_vec": [
+        -59.791240913444994,
+        -204.653260136924,
+        -429.39662534163443
+      ]
+    },
+    "X23": {
+      "primary_metric": "MAE",
+      "scores": {
+        "mace-mp-0a": 0.8257696853503859,
+        "mace-mp-0b3": 0.5327829665285033,
+        "mace-mpa-0": 0.21235664322887943
+      },
+      "metrics": {
+        "mace-mp-0a": 17.42303146496142,
+        "mace-mp-0b3": 46.72170334714966,
+        "mace-mpa-0": 78.76433567711206
+      },
+      "score_spread": 0.6134130421215065,
+      "metric_max_over_min": 4.521,
+      "floor_clipped_count": 0,
+      "ceiling_saturated": false,
+      "best_to_worst_by_metric": [
+        "mace-mp-0a",
+        "mace-mp-0b3",
+        "mace-mpa-0"
+      ],
+      "perf_vec": [
+        -17.42303146496142,
+        -46.72170334714966,
+        -78.76433567711206
+      ]
+    }
+  },
+  "kendall_tau_by_raw_metric": [
+    [
+      1.0,
+      -1.0,
+      -0.3333,
+      -0.3333,
+      0.3333,
+      -0.3333,
+      -0.3333
+    ],
+    [
+      -1.0,
+      1.0,
+      0.3333,
+      0.3333,
+      -0.3333,
+      0.3333,
+      0.3333
+    ],
+    [
+      -0.3333,
+      0.3333,
+      1.0,
+      1.0,
+      -1.0,
+      1.0,
+      1.0
+    ],
+    [
+      -0.3333,
+      0.3333,
+      1.0,
+      1.0,
+      -1.0,
+      1.0,
+      1.0
+    ],
+    [
+      0.3333,
+      -0.3333,
+      -1.0,
+      -1.0,
+      1.0,
+      -1.0,
+      -1.0
+    ],
+    [
+      -0.3333,
+      0.3333,
+      1.0,
+      1.0,
+      -1.0,
+      1.0,
+      1.0
+    ],
+    [
+      -0.3333,
+      0.3333,
+      1.0,
+      1.0,
+      -1.0,
+      1.0,
+      1.0
+    ]
+  ],
+  "kendall_tau_by_mlpeg_score": [
+    [
+      1.0,
+      -1.0,
+      -0.3333,
+      -0.3333,
+      0.3333,
+      -0.8165,
+      -0.3333
+    ],
+    [
+      -1.0,
+      1.0,
+      0.3333,
+      0.3333,
+      -0.3333,
+      0.8165,
+      0.3333
+    ],
+    [
+      -0.3333,
+      0.3333,
+      1.0,
+      1.0,
+      -1.0,
+      0.8165,
+      1.0
+    ],
+    [
+      -0.3333,
+      0.3333,
+      1.0,
+      1.0,
+      -1.0,
+      0.8165,
+      1.0
+    ],
+    [
+      0.3333,
+      -0.3333,
+      -1.0,
+      -1.0,
+      1.0,
+      -0.8165,
+      -1.0
+    ],
+    [
+      -0.8165,
+      0.8165,
+      0.8165,
+      0.8165,
+      -0.8165,
+      1.0,
+      0.8165
+    ],
+    [
+      -0.3333,
+      0.3333,
+      1.0,
+      1.0,
+      -1.0,
+      0.8165,
+      1.0
+    ]
+  ]
+}

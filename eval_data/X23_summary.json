@@ -1,0 +1,31 @@
+{
+  "benchmark": "X23",
+  "thresholds": {
+    "MAE": {
+      "good": 0.0,
+      "bad": 100.0,
+      "unit": "kJ/mol",
+      "level_of_theory": "DMC"
+    }
+  },
+  "results": [
+    {
+      "MLIP": "mace-mp-0a-D3",
+      "MAE": 17.42303146496142,
+      "id": "mace-mp-0a",
+      "Score": 0.8257696853503859
+    },
+    {
+      "MLIP": "mace-mp-0b3-D3",
+      "MAE": 46.72170334714966,
+      "id": "mace-mp-0b3",
+      "Score": 0.5327829665285033
+    },
+    {
+      "MLIP": "mace-mpa-0-D3",
+      "MAE": 78.76433567711206,
+      "id": "mace-mpa-0",
+      "Score": 0.21235664322887943
+    }
+  ]
+}

@@ -1,0 +1,284 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\title{\textbf{Diagnosing the Failure Modes of Foundation Machine-Learnt Interatomic Potentials}\\[0.4em]
+\large A Comparative Pathology Matrix, Critical Audit of Benchmark Suites, and Hands-On \texttt{ML-PEG} Investigation}
+
+\author{MPhil Written Assignment (ATOMISTIC 2026--27) --- Pathway 1\\
+\small Supervisors: Prof.\ G{\'a}bor Cs{\'a}nyi, Dr.\ Elliott Kasoar, Joseph Hart}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Foundation machine-learnt interatomic potentials (uMLIPs) such as \texttt{MACE-MP}, \texttt{CHGNet}, \texttt{MatterSim}, and \texttt{Orb} have rapidly entered routine atomistic simulation. Yet low average errors on equilibrium test sets routinely conceal characteristic physical breakdowns---including short-range nuclear collapse, systematic potential energy surface (PES) softening, spurious phonon artifacts, fragment-energy drift, non-conservative energy drift, and collateral overbinding introduced by ad hoc corrections. This assignment investigates these failure modes along \emph{Pathway~1}: examining the benchmark suites themselves and establishing what they do and do not distinguish. First, we construct a comparative pathology matrix across representative foundation potentials, explicitly auditing whether community fixes were checked for collateral damage elsewhere. Second, we critically compare five major benchmarking ecosystems (\texttt{Matbench Discovery}, \texttt{MLIP Arena}, \texttt{ML-PEG}, \texttt{MLIPAudit}, and \texttt{MDR} phonons/Wigner thermal conductivity) through the lenses of static-vs.-dynamic validity, saturation, level-of-theory confounding, and active falsification. Third, we report four hands-on experiments conducted locally with \texttt{ML-PEG} (v0.8.0) across \texttt{mace-mp-0a}, \texttt{mace-mp-0b3}, \texttt{mace-mpa-0}, and native-dispersion \texttt{mace-off-24-M}: (i)~disentangling post-hoc D3 dispersion on \texttt{X23} proves that \texttt{mace-mpa-0}'s severe overbinding ($78.76\,\text{kJ/mol}$) arises from \emph{both} intrinsic bare-model overbinding ($-28.78\,\text{kJ/mol}$) and blind D3 stacking ($-49.98\,\text{kJ/mol}$), flipping the \texttt{X23} ranking when D3 is toggled; (ii)~a 7-benchmark \texttt{ML-PEG} audit exposes \emph{dual-ended saturation}---ceiling saturation on \texttt{extensivity}/\texttt{rotational\_symmetry}/\texttt{jacobian\_symmetry} (spreads down to $2.6\times 10^{-12}$) and floor-clipping saturation on \texttt{DMC\_ICE13} (collapsing $204.7$ and $429.4\,\text{meV}$ to tied $0.000$ scores)---alongside $\tau=-1.00$ cross-benchmark rank inversion; (iii)~changing aggregation metric on \texttt{DMC\_ICE13} flips the winner from \texttt{mace-mp-0a} (absolute MAE) to \texttt{mace-mp-0b3} (relative polymorph ordering, $\rho=0.9945$, mean-shifted MAE $3.87\,\text{meV}$); and (iv)~a 6-pair diatomic probe ($0.3$--$6.0\,\text{\AA}$) reproduces catastrophic nuclear collapse in \texttt{mace-mp-0a} ($-73{,}019\,\text{eV}$ on \texttt{Cl--Cl}) while revealing that ZBL-patched models retain 13--15 radial force flips and regress on \texttt{H--H}. We conclude with concrete recommendations on automated diagnosis and benchmark redesign.
+\end{abstract}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Universal machine-learnt interatomic potentials (uMLIPs) trained on large-scale density functional theory (DFT) repositories such as \texttt{MPtrj} and \texttt{sAlex} have transformed computational materials science. Higher-order equivariant architectures like \texttt{MACE-MP-0}~\cite{batatia2024foundation}, \texttt{CHGNet}, \texttt{MatterSim}, \texttt{SevenNet}, and \texttt{Orb} now deliver near-DFT accuracy across most of the periodic table at orders of magnitude lower cost. Nevertheless, community experience has made clear that low mean absolute error (MAE) on static near-equilibrium configurations is a poor predictor of physical reliability during molecular dynamics (MD), geometry relaxation, crystal structure prediction, or lattice-dynamics workflows~\cite{morrow2023validate,fu2023forces}.
+
+In practice, foundation MLIPs fail in recognizable, recurring ways---atoms collapse into unphysical short-range energy holes, potential energy surfaces (PES) exhibit systematic softening~\cite{deng2025systematic}, harmonic and anharmonic phonon spectra develop spurious features~\cite{loew2025phonons,pota2024thermal}, non-conservative force models drift in NVE dynamics~\cite{bigi2025dark}, and post-hoc dispersion patches interact unpredictably with intrinsic model biases. To manage these risks, the community relies heavily on standardized benchmark suites such as \texttt{Matbench Discovery}~\cite{riebesell2025matbench}, \texttt{MLIP Arena}~\cite{chiang2025mliparena}, \texttt{MLIPAudit}~\cite{mlipaudit2025}, and \texttt{ML-PEG}~\cite{mlpeg2025}. Yet benchmark suites themselves embed hidden design choices---reference levels of theory, implicit dispersion wrappers, score-normalization thresholds, and choice of aggregation statistic---that strongly determine which pathologies are exposed and which remain invisible.
+
+This assignment addresses that gap through three linked components. Section~\ref{sec:pathologies} surveys representative foundation potentials and presents a comparative matrix of six documented pathologies, highlighting the scarcity of collateral-damage auditing. Section~\ref{sec:pathway1_survey} extends the survey along \emph{Pathway~1}, critically comparing modern benchmark suites in terms of what they can and cannot distinguish. Section~\ref{sec:handson} presents four hands-on experiments performed locally using \texttt{ML-PEG} (v0.8.0) and ASE, together with operational findings absent from the documentation. Section~\ref{sec:recommendations} concludes with reasoned recommendations for automated pathology diagnosis and next-generation benchmark design.
+
+% ============================================================================
+\section{Survey and Comparative Matrix of Documented Pathologies}
+\label{sec:pathologies}
+
+We surveyed representative foundation MLIPs spanning conservative equivariant GNNs (\texttt{MACE-MP-0a}, \texttt{MACE-MP-0b3}, \texttt{MACE-MPA-0}~\cite{batatia2024foundation}, \texttt{MACE-OFF24}~\cite{kovacs2025maceoff}, \texttt{CHGNet}, \texttt{M3GNet}, \texttt{SevenNet}), broad inorganic potentials (\texttt{MatterSim}), and direct-force vs.\ conservative architectures (\texttt{Orb-v3}~\cite{bigi2025dark}). Table~\ref{tab:pathology_matrix} organizes six documented community pathologies by symptom, exposing benchmark, proposed mechanism, applied fix, and whether collateral damage elsewhere was audited.
+
+\begin{table}[t]
+\centering
+\caption{Comparative matrix of six documented pathologies across foundation MLIPs, recording applied corrections and the state of collateral-damage verification.}
+\label{tab:pathology_matrix}
+\scriptsize
+\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Pathology} & \textbf{Symptom} & \textbf{Exposing Benchmark / System} & \textbf{Proposed Mechanism} & \textbf{Correction Applied} & \textbf{Collateral Damage Checked?} \\
+\midrule
+\textbf{1. Short-range core collapse} & Energy drops to negative holes or spikes at $r \ll r_{\text{eq}}$; spurious force flips; MD explosions & Homonuclear diatomics (\texttt{MLIP Arena}~\cite{chiang2025mliparena}, \texttt{ML-PEG}), high-pressure / RSS & Sparse compressed training data; unconstrained high-body-order extrapolation & ZBL repulsive pair potential (\texttt{MACE-MP-0b}/\texttt{0b3}), short-range data augmentation & \textbf{Partial}: Near-equilibrium bulk checks pass, but mid-range force flips and molecular crystal regressions rarely checked (Sec.~\ref{sec:exp1}, \ref{sec:exp4}). \\
+\addlinespace
+\textbf{2. Systematic PES softening} & Systematic underprediction of energies, forces, migration barriers, and curvature & Surfaces, vacancies, ion diffusion, phonons (\texttt{M3GNet}, \texttt{CHGNet}, \texttt{MACE-MP-0}~\cite{deng2025systematic}) & Pre-training bias (\texttt{MPtrj}) heavily skewed toward near-equilibrium minima & Targeted fine-tuning on distorted/high-energy states; expanding data (\texttt{sAlex}) & \textbf{Rarely}: Local fine-tuning and inorganic dataset expansion seldom checked for molecular-crystal overbinding or forgetting. \\
+\addlinespace
+\textbf{3. Spurious phonon features \& anharmonic drift} & Imaginary modes, dispersion ripples, broken acoustic sum rules, large $\kappa_L$ errors & \texttt{MDR} 10k-phonon benchmark~\cite{loew2025phonons}, Wigner $\kappa_L$~\cite{pota2024thermal}, \texttt{phonons\_diamond} & Cutoff switching discontinuities, noisy second derivatives, missing long-range electrostatics & Smoother radial envelopes, expanded inorganic training (\texttt{MACE-MPA-0}), anharmonic fine-tuning & \textbf{Limited}: Bulk phonon improvements are rarely cross-checked against bulk lattice constants or molecular crystals (Sec.~\ref{sec:exp2}). \\
+\addlinespace
+\textbf{4. Isolated-atom \& fragment-energy drift} & Dissociation limits wrong; relaxed adsorbate predicted higher in energy than separated fragments & Dissociation curves; O/F adsorbate--surface systems on \texttt{MACE-MPA-0} (\texttt{MLIP Detective}~\cite{mlipdetective2026}) & Inconsistent DFT $E_0$/spin conventions; scarcity of low-coordination/isolated references & Explicit $E_0$ pinning, isolated-atom/dimer data, retraining & \textbf{Seldom}: Pinning $E_0$ can shift relative formation enthalpies across oxidation/spin states without cross-domain checks. \\
+\addlinespace
+\textbf{5. Non-conservative force drift} & Continuous NVE energy/temperature drift; oscillating geometry relaxations & Long NVE MD, tight geometry optimization, \texttt{jacobian\_symmetry} (\texttt{Orb} direct~\cite{bigi2025dark}) & Direct force prediction lacks zero-curl constraint ($\nabla \times \mathbf{F} \neq \mathbf{0}$) & Conservative gradient head ($\mathbf{F} = -\nabla E$); hybrid multi-time-step correction~\cite{bigi2025dark} & \textbf{Explicitly quantified}: Eliminates curl drift at a clear $2$--$3\times$ inference speed penalty. \\
+\addlinespace
+\textbf{6. Weak dispersion \& D3 mismatch} & Severe overbinding/underbinding in molecular crystals; wrong-sign sublimation energies & \texttt{X23}~\cite{reilly2013x23,dellapia2024x23}, \texttt{DMC\_ICE13}~\cite{dellapia2022dmcice13}, \texttt{S66$\times$8} (\texttt{ML-PEG}) & Semi-local GNN cutoffs omit $1/r^6$ dispersion; PBE reference data lacks vdW & Post-hoc empirical D3(BJ) calculator stacked onto bare MLIP & \textbf{Under-audited}: Blindly stacking D3 onto models with intrinsic overbinding amplifies errors catastrophically (Sec.~\ref{sec:exp1}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Across all six entries in Table~\ref{tab:pathology_matrix}, one pattern stands out: \textbf{fixes are overwhelmingly validated locally, not globally}. ZBL is checked on short-range compression, dataset expansion (\texttt{sAlex}) is checked on inorganic stability and phonons, and D3 is attached via a binary metadata flag (\texttt{trained\_on\_dispersion: false}) without verifying whether the underlying bare potential still behaves like bare PBE. Consequently, collateral damage across chemical domains frequently escapes detection.
+
+% ============================================================================
+\section{Pathway 1 Survey: What Benchmark Suites Do and Do Not Distinguish}
+\label{sec:pathway1_survey}
+
+Modern MLIP validation evolved in response to two foundational critiques. First, Morrow, Gardner, and Deringer~\cite{morrow2023validate} codified physically guided validation beyond single RMSE values---advocating separate energy/force/stress diagnostics, invariance tests, random structure searching (RSS), hot MD stress-testing, and Smooth Overlap of Atomic Positions (SOAP) descriptor similarity to separate interpolation from extrapolation. Second, Fu et al.~\cite{fu2023forces} (\emph{Forces are not Enough}) demonstrated empirically across water, organic molecules, peptides, and LiPS electrolytes that low static force error does not guarantee stable dynamic MD trajectories.
+
+In response, five major benchmarking ecosystems now anchor foundation-MLIP evaluation. Table~\ref{tab:benchmark_comparison} contrasts what each suite distinguishes cleanly against its structural blind spots.
+
+\begin{table}[t]
+\centering
+\caption{Critical comparison of five major MLIP benchmark ecosystems: domain coverage, discriminative strengths, and key blind spots.}
+\label{tab:benchmark_comparison}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Benchmark Suite} & \textbf{Primary Domain} & \textbf{What It Distinguishes Well} & \textbf{What It Does Not Distinguish (Blind Spots)} \\
+\midrule
+\textbf{\texttt{Matbench Discovery}}~\cite{riebesell2025matbench} & High-throughput inorganic crystal discovery (WBM) & Convex-hull stability classification (F1, false-positive rate near $0\,\text{eV/atom}$), discovery acceleration & Molecular/non-covalent energetics, short-range repulsion, long-rollout MD stability, transition states \\
+\addlinespace
+\textbf{\texttt{MLIP Arena}}~\cite{chiang2025mliparena} & Extreme $T/P$, diatomics, reactivity, physics checks & Diatomic force flips, NVE energy conservation, high-$T/P$ MD survival, vacancy/EOS consistency & Subtle molecular crystal polymorph ordering, composite MLIP+D3 error attribution, biomolecular conformations \\
+\addlinespace
+\textbf{\texttt{ML-PEG}}~\cite{mlpeg2025} & Broad multi-domain (bulk, molecular crystals, interfaces, physicality) & Cross-domain trade-offs, rank inversions, per-system outliers, symmetry/conservativeness invariants & Bare MLIP vs.\ post-hoc D3 confounding on non-vdW models; ceiling saturation on physicality tests; floor clipping at $0.0$ on large-offset sets (Sec.~\ref{sec:handson}) \\
+\addlinespace
+\textbf{\texttt{MLIPAudit}}~\cite{mlipaudit2025} & Organic molecules, molecular liquids, peptides/proteins & Conformational ranking, liquid densities/transport, biomolecular MD stability & Inorganic phase stability, alloys/defects, high-pressure core repulsion \\
+\addlinespace
+\textbf{\texttt{MDR} Phonons \& Wigner $\kappa_L$}~\cite{loew2025phonons,pota2024thermal} & Inorganic harmonic/anharmonic lattice dynamics & PES softening, second/third-order force-constant noise, imaginary modes, thermal conductivity & Non-covalent dispersion, bond breaking/formation, isolated-fragment consistency \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Synthesizing Table~\ref{tab:benchmark_comparison} exposes \textbf{five structural limitations shared across current benchmark suites}:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Dual-Ended Metric Saturation}: Invariance tests (extensivity, rotational equivariance, Jacobian symmetry) saturate near $1.0$ for all conservative equivariant GNNs, while bounded $[0,1]$ score normalizations clip severely biased models to identical $0.0$ floors, erasing $2\times$--$4\times$ real error differences.
+    \item \textbf{Composite-Model and Level-of-Theory Confounding}: Comparing PBE-trained potentials against DMC or experimental references mixes DFT functional error with MLIP fitting error; worse, automatically wrapping non-dispersion models in D3 conflates bare-MLIP bias with D3 double-counting.
+    \item \textbf{Single-Leaderboard Aggregation Masks}: Global averages (MAE/RMSE) conceal rare, catastrophic single-structure failures (e.g., wrong-sign sublimation energies) and penalize constant vertical offsets identically to disordered relative energy landscapes---even though polymorph prediction and MD depend only on \emph{relative} energies and gradients.
+    \item \textbf{Severe Cross-Benchmark Rank Inversion}: High performance on bulk phonons or convex-hull screening correlates weakly or negatively with molecular crystals and bulk lattice constants.
+    \item \textbf{Passive Sampling vs.\ Active Falsification}: Fixed test sets cannot cover high-dimensional configuration space; as \texttt{MLIP Detective}~\cite{mlipdetective2026} demonstrated, active physics-guided probes are needed to expose edge-case violations missed by static leaderboards.
+\end{enumerate}
+
+% ============================================================================
+\section{Hands-On Investigation with \texttt{ML-PEG} and Active Probes}
+\label{sec:handson}
+
+All experiments were run locally on an Apple Silicon MacBook Air (M3, 16\,GB RAM, Python~3.12, CPU, \texttt{float64}) using \texttt{ml-peg 0.8.0}~\cite{mlpeg2025}, \texttt{mace-torch 0.3.17}, and \texttt{torch-dftd 0.5.1}. We evaluated the MACE-MP lineage---\texttt{mace-mp-0a} (baseline), \texttt{mace-mp-0b3} (+ZBL and $E_0$ updates), and \texttt{mace-mpa-0} (+ZBL and \texttt{sAlex} data)---augmented by native dispersion-trained \texttt{mace-off-24-M} ($\omega$B97M-D3(BJ)/def2-TZVPPD~\cite{kovacs2025maceoff}) as a control on \texttt{X23}.
+
+\subsection{Experiment 1: Disentangling D3 Confounding on \texttt{X23}}
+\label{sec:exp1}
+
+In default \texttt{ML-PEG}, \texttt{X23} reports a dramatic degradation across the MACE-MP lineage: \texttt{mace-mp-0a-D3} ($17.42\,\text{kJ/mol}$) $\to$ \texttt{mace-mp-0b3-D3} ($46.72\,\text{kJ/mol}$) $\to$ \texttt{mace-mpa-0-D3} ($78.76\,\text{kJ/mol}$). Because \texttt{ML-PEG} attaches \texttt{TorchDFTD3Calculator} automatically, default scores cannot distinguish intrinsic MLIP bias from D3 double-counting. We therefore re-evaluated all 23 cached \texttt{X23} solid/molecule pairs with D3 disabled (Bare MLIP) vs.\ enabled (+D3), alongside native-dispersion \texttt{mace-off-24-M}.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig1_d3_disentanglement.png}
+    \caption{Experiment~1: D3 confounding disentanglement on \texttt{X23}. \textbf{(a)}~Toggling D3 flips the ranking of all three inorganic models within the \emph{same} benchmark (Bare: \texttt{0b3} $<$ \texttt{mpa-0} $<$ \texttt{0a} vs.\ +D3: \texttt{0a} $<$ \texttt{0b3} $<$ \texttt{mpa-0}), while native-vdW \texttt{mace-off-24-M} achieves $8.97\,\text{kJ/mol}$. \textbf{(b)}~Mean signed error decomposition proves that \texttt{mace-mpa-0} already overbinds DMC by $-28.78\,\text{kJ/mol}$ bare before blind D3 stacking ($-49.98\,\text{kJ/mol}$) amplifies total error to $-78.76\,\text{kJ/mol}$.}
+    \label{fig:d3_disentanglement}
+\end{figure}
+
+Figure~\ref{fig:d3_disentanglement} and Table~\ref{tab:exp1_d3} establish the exact mechanism:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item Post-hoc D3 adds an identical mean shift of \textbf{$-49.98\,\text{kJ/mol}$} across all three inorganic models (depending strictly on geometry).
+    \item Bare \texttt{mace-mp-0a} behaves like physical dispersion-free PBE, underbinding DMC by $+41.64\,\text{kJ/mol}$; stacking D3 yields fortuitous error cancellation (Total ME $-8.34\,\text{kJ/mol}$, MAE $17.42\,\text{kJ/mol}$).
+    \item Bare \texttt{mace-mp-0b3} shifts sharply downward to ME $+4.78\,\text{kJ/mol}$ (MAE $26.56\,\text{kJ/mol}$), already matching DMC without dispersion; stacking D3 then pushes it into $-45.20\,\text{kJ/mol}$ overbinding.
+    \item Bare \texttt{mace-mpa-0} exhibits \textbf{$-28.78\,\text{kJ/mol}$ intrinsic overbinding even with D3 switched OFF} (an unphysical $\sim 70\,\text{kJ/mol}$ shift relative to bare PBE!). Blindly stacking $-49.98\,\text{kJ/mol}$ of D3 drives total error to $-78.76\,\text{kJ/mol}$ (\textbf{36.5\% intrinsic MLIP overbinding + 63.5\% additive D3 amplification}).
+    \item Consequently, \textbf{toggling D3 flips model rankings inside \texttt{X23} itself}: Bare ranks \texttt{0b3} ($26.56$) $<$ \texttt{mpa-0} ($38.73$) $<$ \texttt{0a} ($41.64$), whereas +D3 ranks \texttt{0a} ($17.42$) $<$ \texttt{0b3} ($46.72$) $<$ \texttt{mpa-0} ($78.76$). By contrast, native-dispersion \texttt{mace-off-24-M} achieves $8.97\,\text{kJ/mol}$ ($8.8\times$ better than \texttt{mace-mpa-0-D3}).
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Experiment~1: Decomposition of \texttt{X23} lattice-energy errors into bare MLIP vs.\ post-hoc D3 contributions (all energies in $\text{kJ/mol}$).}
+\label{tab:exp1_d3}
+\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Model} & Native & Bare MAE & Bare ME & Mean D3 & Composite & Composite & Wrong-Sign \\
+ & vdW? & $\downarrow$ & (Pred$-$Ref) & Contrib. & (+D3) MAE $\downarrow$ & ME & (Bare / +D3) \\
+\midrule
+\texttt{mace-mp-0a}     & No  & 41.64 & $+41.64$ & $-49.98$ & 17.42 & $-8.34$  & 1 / 1 (\texttt{03\_adamantane}) \\
+\texttt{mace-mp-0b3}    & No  & 26.56 & $+4.78$  & $-49.98$ & 46.72 & $-45.20$ & 1 / 0 \\
+\texttt{mace-mpa-0}     & No  & 38.73 & $-28.78$ & $-49.98$ & 78.76 & $-78.76$ & 1 / 0 \\
+\texttt{mace-off-24-M}  & Yes & \textbf{8.97} & $+7.93$ & $0.00$ & \textbf{8.97} & $+7.93$ & 1 / 1 (\texttt{07\_co2}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Experiment 2: 7-Benchmark Saturation and $7\times 7$ Kendall's $\tau$ Matrix}
+\label{sec:exp2}
+
+To test what a multi-benchmark suite distinguishes across domains, we ran five additional fast \texttt{ML-PEG} tests (\texttt{extensivity}, \texttt{rotational\_symmetry}, \texttt{jacobian\_symmetry}, \texttt{lattice\_constants}, and \texttt{DMC\_ICE13}---with \texttt{mock} baselines enabled) and combined them with \texttt{phonons\_diamond} and \texttt{X23} to form a 7-benchmark suite.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig2_saturation_and_kendall.png}
+    \caption{Experiment~2: Benchmark distinguishability across 7 \texttt{ML-PEG} sub-benchmarks. \textbf{(a)}~Normalized score spreads expose both \emph{ceiling saturation} (all three physicality tests $>0.993$) and \emph{floor-clipping saturation} (\texttt{DMC\_ICE13} clips both $204.7$ and $429.4\,\text{meV}$ to $0.000$). \textbf{(b)}~$7\times 7$ Kendall's $\tau$ rank correlation matrix on raw continuous primary metrics shows complete inversion ($\tau=-1.00$) between \texttt{phonons\_diamond} and \texttt{lattice\_constants}/\texttt{DMC\_ICE13}/\texttt{X23}.}
+    \label{fig:saturation_kendall}
+\end{figure}
+
+Figure~\ref{fig:saturation_kendall} and Table~\ref{tab:exp2_seven} highlight two critical benchmark pathologies:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Dual-Ended Score Saturation}: All three physicality benchmarks saturate at the ceiling---score spreads are $4.1\times 10^{-10}$ (\texttt{extensivity}), $2.6\times 10^{-12}$ (\texttt{rotational\_symmetry}, pure floating-point noise), and $0.0049$ (\texttt{jacobian\_symmetry})---offering zero discrimination among conservative equivariant models. At the opposite extreme, \texttt{DMC\_ICE13} exhibits \textbf{floor-clipping saturation}: \texttt{mace-mp-0b3-D3} ($204.65\,\text{meV}$) and \texttt{mace-mpa-0-D3} ($429.40\,\text{meV}$) differ by a factor of $2.1\times$ ($225\,\text{meV}$), yet \texttt{ML-PEG} clips \emph{both} to identical $\text{Score}=0.000$.
+    \item \textbf{Systemic Cross-Benchmark Rank Inversion}: Computing the $7\times 7$ Kendall's $\tau$ matrix on raw primary metrics reveals that \texttt{phonons\_diamond} (\texttt{mpa-0} $>$ \texttt{0b3} $>$ \texttt{0a}, Band MAE $0.90 < 1.48 < 3.91\,\text{THz}$) exhibits \textbf{$\tau = -1.00$} against \texttt{lattice\_constants} (MAE $0.0507 < 0.0508 < 0.0966\,\text{\AA}$), \texttt{DMC\_ICE13}, and \texttt{X23}. Even within bulk inorganic crystals, improving diamond phonons degraded bulk lattice constants!
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Experiment~2: Primary metrics, normalized \texttt{ML-PEG} scores, and saturation diagnosis across 7 fast benchmarks.}
+\label{tab:exp2_seven}
+\scriptsize
+\begin{tabular}{@{}llccccp{2.9cm}@{}}
+\toprule
+\textbf{Benchmark} & \textbf{Primary Metric} & \texttt{mace-mp-0a} & \texttt{mace-mp-0b3} & \texttt{mace-mpa-0} & \textbf{Score Spread} & \textbf{Diagnosis} \\
+\midrule
+\texttt{extensivity} & $\Delta E$ (eV) & $4.5\times 10^{-9}$ (1.000) & $4.5\times 10^{-10}$ (1.000) & $6.8\times 10^{-10}$ (1.000) & $4.1\times 10^{-10}$ & Ceiling-saturated \\
+\texttt{rotational\_sym} & Max $\Delta E$ (eV) & $2.4\times 10^{-12}$ (1.000) & $1.2\times 10^{-11}$ (1.000) & $1.1\times 10^{-11}$ (1.000) & $2.6\times 10^{-12}$ & Ceiling (fp noise) \\
+\texttt{jacobian\_sym} & Mean $\lambda$ & $3.4\times 10^{-6}$ (0.998) & $5.1\times 10^{-6}$ (0.994) & $5.4\times 10^{-6}$ (0.993) & $0.0049$ & Ceiling ($>0.99$) \\
+\texttt{lattice\_consts} & Exp.\ MAE (\AA) & 0.0507 (0.747) & 0.0508 (0.746) & 0.0966 (0.517) & $0.2294$ & Active (\texttt{0a}$\approx$\texttt{0b3}$>$\texttt{mpa}) \\
+\texttt{phonons\_diamond} & Band MAE (THz) & 3.913 (0.000) & 1.481 (0.024) & \textbf{0.899} (0.144) & $0.1445$ & Active (\texttt{mpa}$>$\texttt{0b3}$>$\texttt{0a}) \\
+\texttt{DMC\_ICE13} & MAE (meV) & \textbf{59.79} (0.402) & 204.65 (0.000) & 429.40 (0.000) & $0.4021$ & \textbf{Floor-clipped tie} \\
+\texttt{X23} (+D3) & MAE (kJ/mol) & \textbf{17.42} (0.826) & 46.72 (0.533) & 78.76 (0.212) & $0.6134$ & Active (\texttt{0a}$>$\texttt{0b3}$>$\texttt{mpa}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Experiment 3: Aggregation Metric Sensitivity Audit (\texttt{X23} and \texttt{DMC\_ICE13})}
+\label{sec:exp3}
+
+Using the per-system outputs of \texttt{X23} (23 crystals) and \texttt{DMC\_ICE13} (13 ice polymorphs), we audited whether switching aggregation metric---from MAE to tail errors (P95, MaxAE), wrong-sign count, mean-shifted relative MAE, and polymorph ranking correlation (Spearman $\rho$, Kendall $\tau$)---alters model rankings.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig3_metric_sensitivity.png}
+    \caption{Experiment~3: Sensitivity of model rankings to aggregation metrics. \textbf{(a)}~On \texttt{X23}, \texttt{mace-mp-0a} wins MAE/P95/MaxAE among MACE-MP models yet fails on wrong-sign rate (\texttt{03\_adamantane}, $+16.53\,\text{kJ/mol}$); even native-vdW \texttt{mace-off-24-M} exhibits 1 wrong-sign outlier (\texttt{07\_co2}). \textbf{(b)}~On \texttt{DMC\_ICE13}, removing constant offsets or ranking relative polymorph stability overturns the absolute-MAE ranking: \texttt{mace-mp-0b3} (clipped to \texttt{Score=0.000}) wins \#1 with mean-shifted MAE $3.87\,\text{meV}$ and $\rho=0.995$, $\tau=0.974$.}
+    \label{fig:metric_sensitivity}
+\end{figure}
+
+Figure~\ref{fig:metric_sensitivity} demonstrates two dramatic metric-driven ranking flips:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{\texttt{DMC\_ICE13} Offset vs.\ Polymorph Ordering Flip}: By absolute MAE, \texttt{mace-mp-0b3-D3} ($204.65\,\text{meV}$) receives $\text{Score}=0.000$ and loses badly to \texttt{mace-mp-0a-D3} ($59.79\,\text{meV}$). Yet when the uniform vertical energy offset is removed (the physically relevant quantity for relative phase stability and MD!), \textbf{\texttt{mace-mp-0b3-D3} jumps to \#1 by a wide margin}: mean-shifted relative MAE drops $53\times$ to \textbf{$3.87\,\text{meV}$} (vs.\ $6.77\,\text{meV}$ for \texttt{0a} and $18.44\,\text{meV}$ for \texttt{mpa-0}), achieving \textbf{Spearman $\rho = 0.9945$} and \textbf{Kendall $\tau = 0.9744$} (vs.\ $\rho=0.9835, \tau=0.9487$ for both \texttt{0a} and \texttt{mpa-0}), and accurately identifying ice~\texttt{XI} as the ground-state polymorph. Even \texttt{mace-mpa-0} ($429.4\,\text{meV}$ absolute MAE) ties \texttt{mace-mp-0a} in relative polymorph ranking!
+    \item \textbf{\texttt{X23} Tail-Error and Wrong-Sign Sensitivity}: While \texttt{mace-mp-0a-D3} leads \texttt{0b3}/\texttt{mpa-0} on MAE ($17.42$), P95 ($43.10$), and MaxAE ($77.54\,\text{kJ/mol}$, $4.5\times$ its MAE), it drops to \emph{last} among MACE-MP models on physical wrong-sign rate ($1/23$, predicting unbound $+16.53\,\text{kJ/mol}$ for \texttt{03\_adamantane}). Remarkably, even the overall champion \texttt{mace-off-24-M} (MAE $8.97\,\text{kJ/mol}$) exhibits $1/23$ wrong-sign failure on solid \texttt{07\_co2} (MaxAE $41.4\,\text{kJ/mol}$), confirming that single-number MAEs mask severe chemical edge cases even in specialized organic force fields.
+\end{itemize}
+
+\subsection{Experiment 4: Curated 6-Pair Diatomic Active Probe ($0.3$--$6.0\,\text{\AA}$)}
+\label{sec:exp4}
+
+Because \texttt{ML-PEG}'s full periodic-table \texttt{diatomics} test is marked \texttt{@pytest.mark.slow}, we built a lightweight 54-second ASE probe scanning six chemically diverse homonuclear pairs (\texttt{H--H}, \texttt{C--C}, \texttt{N--N}, \texttt{O--O}, \texttt{Cl--Cl}, \texttt{Fe--Fe}) across 131 distances from $0.30$ to $6.00\,\text{\AA}$, quantifying short-range collapse, exact radial force sign changes (force flips; ideal $=1$ per pair, $6$ total), and dissociation-limit offset $|E(6.0\,\text{\AA}) - 2E_{\text{iso}}|$.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig4_diatomics_probe.png}
+    \caption{Experiment~4: Curated 6-pair diatomic probe ($0.3$--$6.0\,\text{\AA}$, clipped to $[-14, 30]\,\text{eV}$ for visibility). \texttt{mace-mp-0a} suffers catastrophic short-range nuclear collapse on \texttt{O--O} ($-17{,}649\,\text{eV}$), \texttt{Cl--Cl} ($-73{,}019\,\text{eV}$), and \texttt{N--N} (24 total force flips). ZBL in \texttt{0b3}/\texttt{mpa-0} eliminates all collapses ($0/6$) yet leaves 15 and 13 force flips respectively, including a regression on \texttt{H--H} in \texttt{mace-mpa-0} ($1 \to 3$ flips).}
+    \label{fig:diatomics_probe}
+\end{figure}
+
+Figure~\ref{fig:diatomics_probe} exposes nuances invisible to coarse collapse checks:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Catastrophic Short-Range Collapse in \texttt{mace-mp-0a}}: $3/6$ pairs collapse catastrophically---at $r=0.3\,\text{\AA}$, \texttt{O--O} plunges to \textbf{$-17{,}649\,\text{eV}$}, \texttt{Cl--Cl} plunges to \textbf{$-73{,}019\,\text{eV}$}, \texttt{N--N} exhibits severe short-range attraction and 7 force flips, while \texttt{Fe--Fe} explodes to $+25.8\times 10^6\,\text{eV}$ (24 total force flips; 18 spurious).
+    \item \textbf{ZBL Fixes Collapse, Not Mid-Range Smoothness}: Both \texttt{mace-mp-0b3} and \texttt{mace-mpa-0} achieve $0/6$ nuclear collapses with physically sensible short-range walls ($+295.7$ and $+219.3\,\text{eV}$ on \texttt{O--O}). Yet \texttt{0b3} still exhibits \textbf{15 total force flips} (6 on \texttt{N--N}, 3 on \texttt{O--O}, 3 on \texttt{Cl--Cl}), and \texttt{mace-mpa-0} retains \textbf{13 flips} while introducing a \textbf{regression on \texttt{H--H}} ($1 \to 3$ flips).
+    \item \textbf{Cutoff-Induced Zero Dissociation Offset}: Across all 18 tests, $|E(6.0\,\text{\AA}) - 2E_{\text{iso}}| = 0.00\,\text{meV}$ identically because MACE's $6.0\,\text{\AA}$ radial cutoff strictly disconnects the dimer graph at $r=6.0\,\text{\AA}$. Meaningful dissociation checks must therefore probe \emph{inside} the cutoff ($3$--$5.9\,\text{\AA}$) and benchmark isolated-atom energies against reference DFT atomisation scales.
+\end{itemize}
+
+\subsection{What the Hands-On Work Revealed Beyond the Documentation}
+\label{sec:beyond_docs}
+
+Executing \texttt{ML-PEG} directly surfaced four operational behaviours absent from its user documentation:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Silent Skipping of Slow Tests and Missing Mock Baselines}: \texttt{ml\_peg calc --test diatomics} silently skips all models unless \texttt{--run-slow} is passed. More subtly, running \texttt{ml\_peg calc --no-run-mock} succeeds with exit code~0, but subsequent \texttt{ml\_peg analyse} silently skips the entire analysis because \texttt{outputs/mock} is hard-required for score normalization.
+    \item \textbf{Implicit D3 Wrapping and Unflagged Composite Scores}: \texttt{X23} and \texttt{DMC\_ICE13} silently wrap any model with \texttt{trained\_on\_dispersion: false} in \texttt{TorchDFTD3Calculator}, raising \texttt{ModuleNotFoundError: torch\_dftd} unless the separate \texttt{[d3]} extra is installed, and attributing composite MLIP+D3 errors directly to the model ID.
+    \item \textbf{Hidden Floor Clipping}: On \texttt{DMC\_ICE13}, \texttt{ML-PEG}'s linear threshold normalization clips every MAE above the ``bad'' threshold to $0.000$, silently collapsing $204.7\,\text{meV}$ and $429.4\,\text{meV}$ into an artificial tie while discarding a $0.9945$ polymorph-ordering leader.
+    \item \textbf{Unreported Backend Warnings}: \texttt{phonons\_diamond} emits \texttt{phonopy} \texttt{MeshSymmetryFallbackWarning} (disabling point-group symmetry reduction on the shifted $20\times 20\times 20$ mesh) that never surfaces in dashboard JSON tables.
+\end{enumerate}
+
+% ============================================================================
+\section{Reasoned Recommendations and Conclusion}
+\label{sec:recommendations}
+
+\subsection{Which Pathologies Are Best Suited for Automated Diagnosis?}
+Our four experiments partition MLIP pathologies into three tiers of automability:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Tier-A (Fully Automatable, Zero-Reference Physical Invariants)}: Short-range diatomic collapse and radial force flips (Sec.~\ref{sec:exp4}), non-conservative Jacobian asymmetry / NVE energy drift~\cite{bigi2025dark}, wrong-sign cohesive/lattice energies (\texttt{03\_adamantane}, \texttt{07\_co2}), and fragment-dissociation lower-bound violations~\cite{mlipdetective2026}. Our 54-second 6-pair probe proves that high-signal active screening requires minimal compute and can run automatically on every checkpoint release.
+    \item \textbf{Tier-B (Automatable via Paired Ablations)}: Composite-model confounding (automatically running Bare MLIP alongside MLIP+D3) and cross-domain collateral damage (flagged via automated Kendall's $\tau$ rank-inversion alerts and mean-shifted relative-energy metrics).
+    \item \textbf{Tier-C (Hardest to Automate)}: Quantitative PES softening on transition states, anharmonic thermal conductivity, and subtle polymorph energy differences below $1\,\text{kJ/mol}$, where diagnosis inherently depends on expensive, level-of-theory-matched quantum reference data.
+\end{itemize}
+
+\subsection{What Must Be True for Benchmark Suites to Distinguish MLIP Capabilities Reliably?}
+To serve as reliable diagnostic instruments rather than misleading leaderboards, MLIP benchmark suites must satisfy four concrete design conditions:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Mandatory Bare vs.\ Composite Reporting}: Whenever a benchmark appends post-hoc dispersion (D3/D4) or repulsive cores, it \emph{must} report bare MLIP and composite scores side by side so intrinsic model drift cannot hide behind or be blamed on empirical corrections.
+    \item \textbf{Decoupling Absolute Offsets from Relative Landscapes and Tail Risks}: Every thermochemical or polymorph benchmark should report a minimal diagnostic quartet---\textbf{MAE, Mean-Shifted Relative MAE (or Spearman $\rho$/Kendall $\tau$), P95/MaxAE tail error, and physical wrong-sign count}---instead of a single floor-clipped $[0,1]$ score.
+    \item \textbf{Retiring Saturated Invariants to Pass/Fail Gates}: Ceiling-saturated checks (\texttt{extensivity}, \texttt{rotational\_symmetry}, \texttt{jacobian\_symmetry}) should function as binary CI sanity gates rather than weighted leaderboard scores, freeing benchmark budgets for high-discrimination active probes (e.g., curated diatomic force-flip scans).
+    \item \textbf{Mandatory Cross-Domain Collateral-Damage Regression Suites}: Every checkpoint update targeting one pathology (e.g., ZBL for short-range collapse, \texttt{sAlex} for inorganic phonons) must be audited simultaneously across orthogonal chemical domains (bulk covalent, bulk metals, H-bonded ice, organic molecular crystals) to expose $\tau=-1.00$ rank inversions before release.
+\end{enumerate}
+
+In summary, benchmark suites currently distinguish broad macro-trends well, but routinely conflate composite-model errors, hide catastrophic single-structure outliers, clip severe failures into artificial ties, and penalize offset-shifted potentials that actually rank relative phases superbly. Adopting ablation-aware, multi-metric, actively falsifying evaluation protocols is the key step toward trustworthy foundation interatomic potentials.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

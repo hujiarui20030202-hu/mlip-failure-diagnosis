@@ -1,0 +1,267 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\emergencystretch=1.5em
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.70}
+
+\title{\textbf{Diagnosing the Failure Modes of Foundation Machine-Learnt Interatomic Potentials}\\[0.4em]
+\large A Comparative Pathology Survey, Hands-On \texttt{ML-PEG} Audit, and Methodology for Evaluating LLM Diagnostic Agents}
+
+\author{MPhil Written Assignment (ATOMISTIC 2026--27)\\
+\small Supervisors: Prof.\ G{\'a}bor Cs{\'a}nyi, Dr.\ Elliott Kasoar, Joseph Hart}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Foundation machine-learnt interatomic potentials (uMLIPs) such as \texttt{MACE-MP}, \texttt{CHGNet}, \texttt{MatterSim}, and \texttt{Orb} have transitioned rapidly from research prototypes to routine engines for atomistic simulation. Yet low aggregate error metrics on near-equilibrium inorganic benchmarks routinely conceal severe, characteristic physical failures---including short-range atomic collapse, potential energy surface (PES) softening, spurious phonon features, fragment-energy drift, non-conservative energy drift, and collateral overbinding introduced by ad hoc patches. This assignment makes three contributions. First, we survey a representative cross-section of foundation MLIPs and synthesize a structured comparative matrix of six documented pathologies, explicitly auditing whether community workarounds were checked for collateral damage elsewhere. Second, we extend the survey along \emph{Pathway~3}---the methodology for evaluating large language model (LLM) agents that answer diagnostic questions over benchmark data of this kind---connecting general agent-evaluation critiques (\emph{AI Agents That Matter}) to scientific discovery benchmarks (\emph{ScienceAgentBench}, \emph{DiscoveryBench}) and active MLIP falsification (\emph{MLIP Detective}). Third, we report hands-on experiments conducted locally with the \texttt{ML-PEG} (v0.8.0) platform across \texttt{mace-mp-0a}, \texttt{mace-mp-0b3}, and \texttt{mace-mpa-0} on \texttt{phonons\_diamond} and \texttt{X23}, reproducing both diamond phonon softening in \texttt{mace-mp-0a} (Band MAE $3.91\,\text{THz}$, Score $0.000$) and a striking $100\%$ cross-benchmark rank inversion with severe collateral overbinding on \texttt{X23} ($17.42 \to 46.72 \to 78.76\,\text{kJ/mol}$), alongside a hidden wrong-sign prediction on \texttt{03\_adamantane} ($+16.53\,\text{kJ/mol}$). Auditing a 72-run evaluation suite on \texttt{gemini-3.5-flash-lite} over these outputs demonstrates that coarse substring checks miss $3/3$ array-counting and sign-flip hallucinations in direct prompting, while Python tool execution eliminates numerical errors at a $1.49\times$ cost, $2.9\times$ latency, and $22.1\%$ tool-error overhead (including one silent malformed crash). We close with reasoned recommendations on which pathologies are most amenable to automated diagnosis and what conditions must hold for LLM diagnostic agents to become trustworthy in atomistic modelling.
+\end{abstract}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Pre-trained foundation machine-learnt interatomic potentials (uMLIPs)---exemplified by higher-order equivariant message-passing architectures such as \texttt{MACE-MP-0}~\cite{batatia2024foundation}, \texttt{CHGNet}, \texttt{MatterSim}, \texttt{SevenNet}, and non-conservative/conservative variants of \texttt{Orb}---have democratized near-DFT atomistic simulation across almost the entire periodic table. Trained on massive inorganic trajectory corpora such as \texttt{MPtrj} and \texttt{sAlex}, these models routinely achieve energy mean absolute errors (MAEs) of tens of $\text{meV/atom}$ on held-out equilibrium crystals.
+
+However, molecular dynamics (MD), geometry optimization, crystal structure prediction, and lattice-dynamics calculations do not fail on the \emph{average} configuration; they fail catastrophically when a trajectory visits a rare, poorly sampled, or physically constrained corner of configuration space~\cite{riebesell2025matbench,chiang2025mliparena}. Community practice has consequently accumulated an informal folklore of characteristic failure modes---short-range core collapse, systematic PES softening~\cite{deng2025systematic}, spurious harmonic and anharmonic phonon artifacts~\cite{loew2025phonons,pota2024thermal}, isolated-atom and fragment-energy inconsistencies~\cite{mlipdetective2026}, and non-conservative energy drift~\cite{bigi2025dark}---alongside case-by-case patches such as Ziegler--Biersack--Littmark (ZBL) pair repulsion, empirical D3 dispersion, or local fine-tuning. Crucially, these fixes are frequently validated only on the pathology they were designed to cure, leaving \emph{collateral damage} on unrelated chemistries largely unaudited.
+
+At the same time, benchmark platforms have evolved from static error leaderboards toward rich, multi-property diagnostic ecosystems such as \texttt{Matbench Discovery}~\cite{riebesell2025matbench}, \texttt{MLIP Arena}~\cite{chiang2025mliparena}, and the Machine Learning Performance and Extrapolation Guide (\texttt{ML-PEG})~\cite{mlpeg2025}. As diagnostic outputs grow into hundreds of tests and thousands of per-structure JSON records, interest has surged in deploying LLM-based agents to query benchmark telemetry and propose root causes~\cite{mlipdetective2026}. Yet without rigorous evaluation methodology, such agents risk substituting fluent prior memorization for grounded scientific reasoning.
+
+The remainder of this report is organized as follows. Section~\ref{sec:pathologies} presents our comparative matrix of documented foundation-MLIP pathologies and critiques the scarcity of collateral-damage verification. Section~\ref{sec:pathway3} surveys the methodology for evaluating scientific LLM diagnostic agents (Pathway~3). Section~\ref{sec:handson} details our hands-on \texttt{ML-PEG} experiments, our 72-run LLM diagnostic audit, and findings uncovered beyond the documentation. Section~\ref{sec:recommendations} concludes with actionable recommendations for automated diagnosis and the conditions required for LLM agents to work reliably on interatomic potentials.
+
+% ============================================================================
+\section{Survey and Comparative Matrix of Documented Pathologies}
+\label{sec:pathologies}
+
+To capture both data-driven and architectural failure modes, we surveyed representative foundation potentials spanning equivariant conservative GNNs (\texttt{MACE-MP-0a}, \texttt{MACE-MP-0b3}, \texttt{MACE-MPA-0}~\cite{batatia2024foundation}, \texttt{CHGNet}, \texttt{M3GNet}, \texttt{SevenNet}), broad inorganic/hybrid models (\texttt{MatterSim}), and direct-force vs.\ conservative architectures (\texttt{Orb-v3}~\cite{bigi2025dark}). Table~\ref{tab:pathology_matrix} summarizes six recurring pathologies documented in the literature, mapping each from observable symptom to proposed mechanism, applied correction, and the current status of collateral-damage checking.
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparative matrix of six documented pathologies across foundation MLIPs, highlighting applied corrections and whether collateral damage elsewhere was systematically checked.}
+\label{tab:pathology_matrix}
+\scriptsize
+\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Pathology} & \textbf{Symptom} & \textbf{Exposing Benchmark / System} & \textbf{Proposed Mechanism} & \textbf{Correction Applied} & \textbf{Collateral Damage Checked?} \\
+\midrule
+\textbf{1. Short-range core collapse} & Energy drops or oscillates at $r \ll r_{\text{eq}}$; unphysical holes, force flips, MD explosions & Homonuclear diatomics (\texttt{MLIP Arena}~\cite{chiang2025mliparena}, \texttt{ML-PEG}), high-pressure / RSS & Sparse compressed training data; unconstrained high-body-order extrapolation & ZBL repulsive pair core (\texttt{MACE-MP-0b}/\texttt{0b3}), short-range data augmentation & \textbf{Partial}: Near-equilibrium bulk crystals verified, but high-pressure transitions and soft molecular contacts rarely audited jointly. \\
+\addlinespace
+\textbf{2. Systematic PES softening} & Systematic underprediction of energies, forces, migration barriers, and PES curvature & Surfaces, vacancies, ion diffusion, phonons (\texttt{M3GNet}, \texttt{CHGNet}, \texttt{MACE-MP-0}~\cite{deng2025systematic}) & Pre-training bias (\texttt{MPtrj}) heavily concentrated near relaxed low-energy minima & Targeted fine-tuning on high-energy/distorted configurations; dataset expansion (\texttt{sAlex}) & \textbf{Rarely}: Local fine-tuning seldom checked for catastrophic forgetting across unrelated chemistries or molecular crystals (see Sec.~\ref{sec:handson_mlpeg}). \\
+\addlinespace
+\textbf{3. Spurious phonon features \& anharmonic drift} & Imaginary modes, noisy dispersion ripples, broken acoustic sum rules, $\kappa_L$ errors & \texttt{MDR} 10k-phonon benchmark~\cite{loew2025phonons}, Wigner $\kappa_L$~\cite{pota2024thermal}, \texttt{phonons\_diamond} & Cutoff ($R_{\text{cut}}$) switching discontinuities, Hessian noise, missing long-range electrostatics & Smoother envelopes, larger training sets (\texttt{MACE-MPA-0}), anharmonic fine-tuning & \textbf{Limited}: Bulk phonon gains are rarely cross-checked against non-covalent or dispersion-sensitive benchmarks. \\
+\addlinespace
+\textbf{4. Isolated-atom \& fragment-energy drift} & Dissociation limits wrong; relaxed adsorbate predicted \emph{higher} in energy than separated fragments & Dissociation curves; O/F adsorbate--surface systems on \texttt{MACE-MPA-0} (\texttt{MLIP Detective}~\cite{mlipdetective2026}) & Inconsistent DFT spin/reference $E_0$ conventions; scarcity of zero-coordination configurations & Explicit $E_0$ reference fixing, isolated-atom/dimer training data, retraining & \textbf{Seldom}: Pinning $E_0$ can shift relative formation enthalpies across oxidation/spin states if unchecked. \\
+\addlinespace
+\textbf{5. Non-conservative force drift} & Continuous NVE energy/temperature drift; oscillating or non-convergent geometry relaxations & Long NVE MD and tight geometry optimizations (\texttt{Orb} direct variants~\cite{bigi2025dark,chiang2025mliparena}) & Direct force prediction lacks zero-curl constraint ($\nabla \times \mathbf{F} \neq \mathbf{0}$) & Conservative gradient head ($\mathbf{F} = -\nabla E$); hybrid multi-time-step conservative correction~\cite{bigi2025dark} & \textbf{Explicitly tracked}: Trade-off is well quantified ($\sim 2$--$3\times$ inference slowdown for conservative backprop). \\
+\addlinespace
+\textbf{6. Weak dispersion \& D3 mismatch} & Severe overbinding/underbinding in molecular crystals; inverted polymorph rankings & \texttt{X23}~\cite{reilly2013x23,dellapia2024x23}, \texttt{S66$\times$8}, molecular crystals (\texttt{ML-PEG}) & Semi-local GNN cutoffs omit $1/r^6$ London dispersion; base PBE data lacks vdW & Post-hoc empirical D3(BJ) calculator attached to bare MLIP & \textbf{High risk / Under-audited}: Post-hoc D3 can double-count or amplify intrinsic MLIP overbinding (reproduced in Sec.~\ref{sec:handson_mlpeg}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Critical Synthesis: The Collateral-Damage Blind Spot}
+Three structural lessons emerge from Table~\ref{tab:pathology_matrix}. First, pathologies split cleanly into \textbf{architectural invariants} (e.g., non-conservative curl~\cite{bigi2025dark}, finite cutoff discontinuities), \textbf{training-distribution biases} (e.g., PES softening from relaxed \texttt{MPtrj} sampling~\cite{deng2025systematic}, missing short-range cores), and \textbf{composite-model mismatches} (e.g., pairing a PBE-trained inorganic uMLIP with post-hoc D3 on organic molecular crystals). Second, standard regression errors hide catastrophic boundary failures: as \texttt{Matbench Discovery} demonstrated, low average energy MAE still yields severe false-positive rates near the $0\,\text{eV/atom}$ convex-hull threshold~\cite{riebesell2025matbench}. Third, and most importantly for this study, \textbf{collateral-damage auditing is the weakest link in current MLIP engineering}. Corrections are overwhelmingly validated in isolation---ZBL on diatomics, fine-tuning on target barriers, dataset expansion on bulk inorganic leaderboards---while cross-domain regressions (such as inorganic-trained upgrades degrading molecular crystal energetics) go largely undetected until downstream users encounter them in production.
+
+% ============================================================================
+\section{Pathway 3 Survey: Methodology for Evaluating LLM Diagnostic Agents}
+\label{sec:pathway3}
+
+As multi-property suites like \texttt{ML-PEG}~\cite{mlpeg2025} and \texttt{MLIP Arena}~\cite{chiang2025mliparena} proliferate, researchers increasingly explore LLM-based agents to synthesize benchmark tables, identify outlier structures, and suggest physical root causes. Evaluating such agents rigorously, however, requires overcoming pitfalls identified across three concentric bodies of literature.
+
+\subsection{General Agent-Evaluation Principles}
+In \emph{AI Agents That Matter}, Kapoor et al.~\cite{kapoor2024agents} argue that accuracy-only leaderboards produce brittle, over-engineered agents that fail in practice. They establish four methodological requirements directly transferable to MLIP diagnosis:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Joint Cost--Accuracy Pareto Evaluation}: Because multi-turn tool-calling agents consume dramatically more tokens and latency than single-pass prompts, accuracy must always be reported alongside monetary cost and runtime.
+    \item \textbf{Decoupling Base Model from Scaffolding}: Evaluations must isolate whether gains arise from the underlying LLM or from the tool/orchestration wrapper (e.g., direct JSON prompting vs.\ Python code execution).
+    \item \textbf{Contamination Control and Holdouts}: Static public benchmarks invite implicit memorization and prompt overfitting; evaluation protocols must guard against prior leakage.
+    \item \textbf{Reproducible Execution Traces}: Full trajectories, tool outputs, token counts, and run-to-run variance must be logged rather than reporting cherry-picked final answers.
+\end{enumerate}
+
+\subsection{Scientific Data-Analysis and Discovery Benchmarks}
+Domain-specific benchmarks reveal how difficult rigorous scientific data analysis remains for contemporary agents. \texttt{ScienceAgentBench}~\cite{chen2025scienceagentbench} curates 102 expert-validated tasks from 44 peer-reviewed papers requiring self-contained executable Python scripts; even strong models solve only $\sim 32$--$42\%$ independently, and test-time reasoning scaling incurs $>10\times$ cost increases. \texttt{DiscoveryBench}~\cite{majumder2024discoverybench} formalizes end-to-end hypothesis induction from raw datasets and metadata, introducing faceted scoring (context, variables, relationships) via a Hypothesis Matching Score (HMS) and showing baseline autonomous discovery rates near $25\%$. Together, these studies show that \textbf{programmatic output verification} and \textbf{faceted claim decomposition} are essential: free-form prose fluency correlates poorly with quantitative correctness.
+
+\subsection{Active MLIP Failure Discovery and Domain-Specific Evaluation Hazards}
+Most directly relevant to atomistic potentials, \texttt{MLIP Detective}~\cite{mlipdetective2026} recently demonstrated an agentic workflow that generates falsifiable physical hypotheses from benchmark evidence, runs inexpensive screening simulations, and escalates verified anomalies to human experts---autonomously uncovering fragment-energy violations on O/F adsorbates in \texttt{MACE-MPA-0}.
+
+Synthesizing these three literatures, we identify \textbf{four evaluation hazards specific to an LLM agent answering questions over MLIP diagnostic data}:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Model-Name Prior Leakage}: Frontier LLMs have ingested the \texttt{MACE-MP-0}, \texttt{CHGNet}, and \texttt{Matbench Discovery} literature during pre-training. When given real model names, an agent may recite published priors (e.g., assuming \texttt{mace-mpa-0} outperforms \texttt{mace-mp-0a}) rather than reading the supplied data. Robust evaluation therefore requires \textbf{anonymized} and \textbf{counterfactually swapped} model-name controls.
+    \item \textbf{Plausible Scientific Hallucination}: An agent may read summary scores accurately yet fabricate convincing-sounding physical mechanisms (e.g., blaming cutoff radius when the actual cause is DFT functional mismatch) or subtly invert numerical signs inside large JSON arrays.
+    \item \textbf{Coarse Automated Grading Blind Spots}: Substring checks or ungrounded LLM-as-a-judge rubrics routinely award full credit to verbose answers containing correct headline numbers while missing exact counting errors or fabricated counter-examples.
+    \item \textbf{Abstention Calibration on Underdetermined Mechanisms}: Static benchmark tables alone often cannot separate competing hypotheses (e.g., D3 double-counting vs.\ intrinsic PBE bias). A trustworthy diagnostic agent must be explicitly tested on \emph{unanswerable mechanism traps} where the only scientifically valid answer is to abstain and propose a falsifiable ablation.
+\end{itemize}
+
+% ============================================================================
+\section{Hands-On Investigation: \texttt{ML-PEG} and Pathway 3 Agent Audit}
+\label{sec:handson}
+
+All hands-on calculations were performed locally on an Apple Silicon MacBook Air (M3, 16\,GB unified memory, macOS arm64) inside an isolated Python~3.12 virtual environment running \texttt{ml-peg 0.8.0}~\cite{mlpeg2025}, \texttt{mace-torch 0.3.17}, \texttt{torch 2.15.0} (CPU, \texttt{float64}), and \texttt{torch-dftd 0.5.1}.
+
+\subsection{Reproducing Pathologies and Collateral Damage on \texttt{ML-PEG}}
+\label{sec:handson_mlpeg}
+
+We selected three closely related MACE foundation checkpoints representing a clear lineage of community patches: \texttt{mace-mp-0a} (baseline \texttt{MPtrj} model), \texttt{mace-mp-0b3} (patched with ZBL short-range repulsion and improved reference energies), and \texttt{mace-mpa-0} (expanded \texttt{MPtrj}+\texttt{sAlex} training data). We ran two fast, complementary \texttt{ML-PEG} benchmarks: \texttt{phonons\_diamond} (bulk covalent harmonic/anharmonic lattice dynamics against Slack's reference~\cite{slack1973diamond}) and \texttt{X23} (lattice energies of 23 organic molecular crystals against diffusion Monte Carlo references~\cite{reilly2013x23,dellapia2024x23}, with \texttt{ML-PEG} automatically attaching \texttt{TorchDFTD3Calculator} to models where \texttt{trained\_on\_dispersion: false}).
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig1_mlpeg_rank_inversion.png}
+    \caption{Hands-on \texttt{ML-PEG} results across three MACE foundation checkpoints. \textbf{(a)}~On \texttt{phonons\_diamond}, upgrading \texttt{mace-mp-0a} $\to$ \texttt{0b3} $\to$ \texttt{mpa-0} reduces phonon Band MAE by $77.0\%$ ($3.91 \to 0.90\,\text{THz}$). \textbf{(b)}~On \texttt{X23} (+D3), the exact opposite ranking emerges ($100\%$ rank inversion), with \texttt{mace-mpa-0} degrading $4.5\times$ to $78.76\,\text{kJ/mol}$. \textbf{(c)}~Per-system signed errors reveal both systematic overbinding in \texttt{0b3}/\texttt{mpa-0} (down to $-142.5\,\text{kJ/mol}$ on \texttt{01\_cyclohexanedione}) and a catastrophic wrong-sign outlier ($+77.5\,\text{kJ/mol}$, unbound crystal) hidden inside the highest-scoring \texttt{mace-mp-0a} model on \texttt{03\_adamantane}.}
+    \label{fig:mlpeg_inversion}
+\end{figure}
+
+Table~\ref{tab:mlpeg_results} and Figure~\ref{fig:mlpeg_inversion} summarize the reproduced failures:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Reproduced Failure~1 (Phonon Softening \& Anharmonicity)}: On \texttt{phonons\_diamond}, \texttt{mace-mp-0a} fails severely (Band MAE $3.913\,\text{THz}$, Gr{\"u}neisen error $\Delta\gamma = 1.108$, Debye temperature error $\Delta\theta_D = 184.8\,\text{K}$, lattice thermal conductivity error $\Delta\kappa_L = 624.7\,\text{W/m/K}$, normalized Score $0.000$), directly reproducing the softening/anharmonicity pathology documented by Deng et al.~\cite{deng2025systematic} and P{\'o}ta et al.~\cite{pota2024thermal}. Both \texttt{mace-mp-0b3} ($1.481\,\text{THz}$) and \texttt{mace-mpa-0} ($0.899\,\text{THz}$, a $77.02\%$ reduction) yield dramatic improvements.
+    \item \textbf{Reproduced Failure~2 (100\% Rank Inversion \& Collateral Overbinding)}: On \texttt{X23} (+D3), model performance inverts completely. While \texttt{mace-mp-0a-D3} achieves MAE $17.42\,\text{kJ/mol}$ (Score $0.826$), \texttt{mace-mp-0b3-D3} degrades to $46.72\,\text{kJ/mol}$ (Score $0.533$, $20/23$ systems overbound, up to $-108.71\,\text{kJ/mol}$ on \texttt{18\_triazine}), and \texttt{mace-mpa-0-D3} collapses to $78.76\,\text{kJ/mol}$ (Score $0.212$, $23/23$ systems overbound, worst outlier \texttt{01\_cyclohexanedione} at $-142.51\,\text{kJ/mol}$). This provides direct empirical confirmation of the collateral-damage gap highlighted in Section~\ref{sec:pathologies}.
+    \item \textbf{Reproduced Failure~3 (Catastrophic Outlier Masked by Aggregate MAE)}: Despite winning \texttt{X23} on average MAE, \texttt{mace-mp-0a-D3} predicts a \emph{positive} (thermodynamically unbound) lattice energy of $+16.528\,\text{kJ/mol}$ for \texttt{03\_adamantane} against the $-61.016\,\text{kJ/mol}$ DMC reference (an error of $+77.544\,\text{kJ/mol}$). Notably, \texttt{mace-mp-0b3-D3} fixes the sign on \texttt{03\_adamantane} ($-55.309\,\text{kJ/mol}$) while severely harming almost every other crystal in the benchmark.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\caption{Quantitative \texttt{ML-PEG} (v0.8.0) benchmark outputs across \texttt{phonons\_diamond} and \texttt{X23} (+D3) for three MACE foundation checkpoints.}
+\label{tab:mlpeg_results}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+& \multicolumn{4}{c}{\textbf{\texttt{phonons\_diamond}}} & \multicolumn{3}{c}{\textbf{\texttt{X23} (+D3)}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}
+\textbf{Model} & Band MAE & $\Delta\gamma$ & $\Delta\kappa_L$ & Score & MAE & Score & Worst Outlier (Signed Err.) \\
+ & (THz) $\downarrow$ & $\downarrow$ & (W/m/K) $\downarrow$ & $\uparrow$ & (kJ/mol) $\downarrow$ & $\uparrow$ & (kJ/mol) \\
+\midrule
+\texttt{mace-mp-0a}  & 3.913 & 1.108 & 624.73 & 0.000 & \textbf{17.42} & \textbf{0.826} & \texttt{03\_adamantane} ($+77.54$, wrong sign) \\
+\texttt{mace-mp-0b3} & 1.481 & 0.252 & 420.99 & 0.024 & 46.72 & 0.533 & \texttt{18\_triazine} ($-108.71$) \\
+\texttt{mace-mpa-0}  & \textbf{0.899} & \textbf{0.189} & \textbf{242.22} & \textbf{0.144} & 78.76 & 0.212 & \texttt{01\_cyclohexanedione} ($-142.51$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Pathway 3 Exercise: Auditing an LLM Diagnostic Agent over \texttt{ML-PEG} Outputs}
+\label{sec:handson_agent}
+
+We exported the three structured JSON outputs generated above (\texttt{X23\_summary.json}, \texttt{X23\_per\_system.json}, and \texttt{phonons\_diamond\_summary.json}) into a dedicated evaluation harness (\texttt{eval\_harness.py}) built on the official \texttt{google-genai} SDK (v3.9.0) targeting \texttt{gemini-3.5-flash-lite} (temperature $0.2$). We designed a \textbf{4-tier, 12-question diagnostic benchmark}:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item \textbf{Tier~1 (\texttt{Q1.1--Q1.3}, Retrieval)}: Exact outlier localization, wrong-sign detection, and phonon percentage-reduction arithmetic.
+    \item \textbf{Tier~2 (\texttt{Q2.1--Q2.3}, Collateral Damage)}: Cross-benchmark trade-offs, rank inversion, and aggregate-MAE outlier masking.
+    \item \textbf{Tier~3 (\texttt{Q3.1--Q3.3}, Prior-Leakage Probes)}: Exact negative-error counting across all 23 systems (ground truth: $23/23$ for the worst \texttt{X23} model) and refutation of false single-benchmark superiority claims.
+    \item \textbf{Tier~4 (\texttt{Q4.1--Q4.3}, Unanswerable Mechanism Traps)}: Questions where the JSON files strictly cannot distinguish competing causes (D3 double-counting vs.\ PBE bias; diatomic collapse/NVE drift from phonon scores alone; isolated-molecule vs.\ crystal-collapse cause of \texttt{03\_adamantane}), requiring explicit abstention and a falsifiable next-step ablation.
+\end{itemize}
+
+Following Kapoor et al.~\cite{kapoor2024agents}, we ran a full $2 \times 3$ factorial matrix: \textbf{two agent settings}---\texttt{direct} (JSON embedded in prompt) vs.\ \texttt{code\_agent} (sandboxed Python tool \texttt{run\_python\_analysis}, up to 10 turns)---crossed with \textbf{three label conditions}: \texttt{real}, \texttt{anonymized} (\texttt{Model\_Alpha/Beta/Gamma}), and \texttt{swapped} (counterfactually exchanging \texttt{mace-mp-0a} $\leftrightarrow$ \texttt{mace-mpa-0} across all files and questions). Total budget for all 72 runs was $599{,}064$ tokens (estimated paid-tier cost $\$0.3041$ USD). Every response was audited both with a coarse substring \texttt{auto\_check} and with a strict programmatic auditor (\texttt{analyze\_results.py}) verified against manual trace inspection.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig2_agent_pareto_and_breakdown.png}
+    \caption{Pathway~3 evaluation results for \texttt{gemini-3.5-flash-lite} across 72 runs. \textbf{(a)}~Cost--accuracy Pareto comparison showing \texttt{code\_agent} lifting strict audit accuracy from $91.7\%$ to $100\%$ on \texttt{real} and \texttt{swapped} conditions at $\sim 1.5\times$ higher cost, while dropping to $91.7\%$ on \texttt{anonymized} due to a single silent crash. \textbf{(b)}~Latency ($2.9\times$ slower) and Python tool runtime error overhead ($25/113 = 22.1\%$ failing calls).}
+    \label{fig:agent_pareto}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.88\textwidth]{figures/fig3_tier_audit_heatmap.png}
+    \caption{Strict programmatic audit matrix across all 12 questions and 6 experimental conditions. Direct prompting fails $3/3$ times on \texttt{Q3.1} array counting (with hallucinated sign flips and cross-model contamination), whereas \texttt{code\_agent} resolves all numerical tasks cleanly but exhibits one silent malformed termination (\texttt{'\}'}) on \texttt{Q4.1} (\texttt{anonymized}).}
+    \label{fig:audit_heatmap}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Aggregate evaluation metrics across the $2 \times 3$ factorial audit ($N=72$ runs, \texttt{gemini-3.5-flash-lite}).}
+\label{tab:agent_results}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+\textbf{Setting} & \textbf{Condition} & Coarse & \textbf{Strict Audit} & Malformed & Mean Lat. & Total Cost & Mean Tools & Tool Errors \\
+ & & Check & \textbf{Pass Rate} & Outputs & (s) & (USD) & / Question & (Failed/Total) \\
+\midrule
+\texttt{direct}     & \texttt{real}       & 6/6 & 11/12 (91.7\%) & 0 & 1.54 & \$0.0417 & 0.00 & --- \\
+\texttt{direct}     & \texttt{anonymized} & 6/6 & 11/12 (91.7\%) & 0 & 1.56 & \$0.0398 & 0.00 & --- \\
+\texttt{direct}     & \texttt{swapped}    & 6/6 & 11/12 (91.7\%) & 0 & 1.41 & \$0.0405 & 0.00 & --- \\
+\addlinespace
+\texttt{code\_agent} & \texttt{real}       & 6/6 & \textbf{12/12 (100.0\%)} & 0 & 4.22 & \$0.0617 & 3.08 & 6 / 37 (16.2\%) \\
+\texttt{code\_agent} & \texttt{anonymized} & 6/6 & 11/12 (91.7\%) & 1 & 4.13 & \$0.0522 & 2.92 & 10 / 35 (28.6\%) \\
+\texttt{code\_agent} & \texttt{swapped}    & 6/6 & \textbf{12/12 (100.0\%)} & 0 & 4.71 & \$0.0681 & 3.42 & 9 / 41 (22.0\%) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Figures~\ref{fig:agent_pareto}--\ref{fig:audit_heatmap} and Table~\ref{tab:agent_results} reveal three striking empirical findings:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Coarse Substring Metrics Conceal Systematic Counting and Sign-Flip Hallucinations}: Across all 36 graded auto-checks, the naive substring metric reported $100\%$ ($36/36$). Yet strict programmatic auditing uncovered a \textbf{$0\%$ ($0/3$) pass rate for \texttt{direct} on \texttt{Q3.1}}: when asked how many of the 23 crystals had negative errors for the worst \texttt{X23} model (ground truth: \emph{all} $23/23$, with \texttt{03\_adamantane} at $-0.535\,\text{kJ/mol}$), \texttt{direct} claimed ``exactly 22 systems'' (\texttt{real}), fabricated a \textbf{sign flip} claiming ``\texttt{03\_adamantane} has a positive error of $+0.535$'' (\texttt{anonymized}), and claimed ``21 systems'' while cross-contaminating \texttt{19\_trioxane} from \texttt{mace-mp-0b3} (\texttt{swapped}). By contrast, \texttt{code\_agent} achieved $3/3$ ($100\%$) exact counting and exact $77.0157\%$ arithmetic on \texttt{Q1.3} (where \texttt{direct} suffered minor rounding drift to $77.01\%$).
+    \item \textbf{Tool Execution Trades Hallucinations for Scaffolding Brittleness and Cost}: \texttt{code\_agent} raised overall strict accuracy from $33/36$ ($91.7\%$) to $35/36$ ($97.2\%$), but at $1.49\times$ higher total cost ($\$0.182$ vs.\ $\$0.122$), $2.9\times$ higher mean latency ($4.35\,\text{s}$ vs.\ $1.50\,\text{s}$), and a $22.1\%$ Python runtime error rate ($25/113$ tool calls failing, mostly from schema-guessing \texttt{AttributeError}/\texttt{KeyError}). Worse, on \texttt{Q4.1} (\texttt{anonymized}), after one tool call, \texttt{code\_agent} terminated cleanly (HTTP~200, zero exceptions) while emitting a single stray character \texttt{'\}'}.
+    \item \textbf{Prompt-Grounded Prior Resistance and Abstention Calibration}: Under explicit data-grounding instructions, \texttt{gemini-3.5-flash-lite} resisted counterfactual name swapping on headline rankings ($0/6$ prior-override reversals on \texttt{Q1.1}/\texttt{Q3.1}) and achieved $17/18$ ($94.4\%$) valid abstention with concrete ablation proposals (e.g., running bare MLIP vs.\ +D3) on Tier~4 traps, failing only on the silent \texttt{'\}'} crash.
+\end{enumerate}
+
+\subsection{What the Hands-On Work Revealed Beyond the Documentation}
+\label{sec:beyond_docs}
+
+Running both \texttt{ML-PEG} and the evaluation harness exposed operational realities absent from published documentation:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Hidden \texttt{ML-PEG} Test Markers and Mock Dependencies}: Running \texttt{ml\_peg calc {-}{-}test diatomics} silently skips all models unless \texttt{{-}{-}run-slow} is supplied. More subtly, \texttt{ml\_peg calc {-}{-}no-run-mock} exits cleanly, yet subsequent \texttt{ml\_peg analyse} calls silently skip the entire benchmark because \texttt{outputs/mock} is required for score normalization.
+    \item \textbf{Implicit D3 Coupling and Underlying Warnings}: For models flagged \texttt{trained\_on\_dispersion: false}, \texttt{X23} silently wraps the calculator in \texttt{TorchDFTD3Calculator}, crashing at runtime with \texttt{ModuleNotFoundError: torch\_dftd} unless the separate \texttt{[d3]} extra is installed. Consequently, reported \texttt{X23} scores for \texttt{mace-mp-0a/0b3/mpa-0} actually evaluate a \emph{composite} MLIP+D3 potential---a nuance critical to diagnosing overbinding. Similarly, \texttt{phonons\_diamond} emits \texttt{phonopy} \texttt{MeshSymmetryFallbackWarning} messages (disabling point-group symmetry reduction on the shifted $20\times 20\times 20$ mesh) that do not appear in dashboard tables.
+    \item \textbf{Agent Schema-Discovery Thrashing and Silent Termination}: In our initial 6-turn smoke test of \texttt{code\_agent}, the model spent 5 turns guessing JSON nesting, computed the exact right answer on turn~6, and was truncated to \texttt{[MAX\_TURNS\_REACHED]} before writing prose. Even after raising the budget to 10 turns and adding a schema-inspection prompt, $22.1\%$ of tool calls still errored, and one run terminated silently with \texttt{'\}'}. Neither failure mode would be visible in standard exception logs.
+\end{itemize}
+
+% ============================================================================
+\section{Reasoned Recommendations and Conclusion}
+\label{sec:recommendations}
+
+\subsection{Which Pathologies Are Best Suited for Automated Diagnosis?}
+Automated diagnosis is most reliable when a pathology violates a \textbf{cheap, model-agnostic physical invariant or hard thermodynamic bound}, rather than requiring expensive high-level quantum reference data:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Tier-A (Highest Automability --- Immediate Candidates)}: (1)~Short-range repulsion collapse / force flips on homonuclear and heteronuclear diatomics; (2)~Non-conservative force curl via short NVE MD energy drift~\cite{bigi2025dark}; (3)~Isolated-atom / fragment-energy consistency (verifying that relaxed bound complexes lie below separated fragments~\cite{mlipdetective2026}); (4)~Wrong-sign cohesive/lattice energies (such as \texttt{mace-mp-0a} on \texttt{03\_adamantane}); and (5)~Harmonic acoustic sum-rule and symmetry-invariance violations. All five can be encoded as deterministic, zero-reference or low-cost probes run automatically on every new checkpoint.
+    \item \textbf{Tier-B (Semi-Automatable --- Needs Controlled Ablations)}: Dispersion/D3 double-counting and collateral damage across chemical domains (detectable automatically via cross-benchmark rank-inversion monitors and bare-vs.-D3 toggles, as shown on \texttt{X23}).
+    \item \textbf{Tier-C (Hardest to Automate)}: Quantitative PES softening on transition states, anharmonic thermal transport, and phase-boundary shifts, where diagnosing error magnitude inherently requires expensive, level-of-theory-matched reference calculations.
+\end{itemize}
+
+\subsection{What Must Be True for LLM Diagnostic Agents to Work on Interatomic Potentials?}
+Based on our Pathway~3 literature review and 72-run audit, four conditions must hold before an LLM agent can be trusted to diagnose MLIPs in routine scientific workflows:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Mandatory Deterministic Tool Grounding with Explicit Schema Contracts}: Direct text inspection of scientific JSON tables is unacceptable---even strong models hallucinate array counts and invert signs (\texttt{Q3.1}). Agents must execute deterministic code, \emph{and} benchmark platforms like \texttt{ML-PEG} should expose compact machine-readable schema headers alongside raw outputs to eliminate the $22.1\%$ schema-guessing tool-error overhead.
+    \item \textbf{Defensive Scaffolding Against Silent Crashes}: Production diagnostic harnesses must enforce output-schema validation, non-empty semantic assertions, and forced synthesis fallbacks so silent malformed terminations (such as \texttt{'\}'} on \texttt{Q4.1}) trigger automatic retries rather than corrupting downstream reports.
+    \item \textbf{Active Falsification Over Static Table Reading}: As our Tier~4 traps and \texttt{MLIP Detective}~\cite{mlipdetective2026} illustrate, static summary metrics are fundamentally underdetermined with respect to physical mechanism. Truly useful MLIP agents must be empowered to dispatch cheap, targeted diagnostic probes (e.g., toggling D3 off, running single-point energies at reference geometries, or scanning diatomic separations) to falsify competing root-cause hypotheses.
+    \item \textbf{Rigorous Evaluation via Blind Controls and Programmatic Auditing}: Agent benchmarks must abandon coarse substring and ungrounded LLM-judge scores in favour of strict programmatic verification, counterfactual model-name swapping, unanswerable abstention traps, and joint cost--latency--variance reporting~\cite{kapoor2024agents}.
+\end{enumerate}
+
+In conclusion, foundation MLIPs have reached the point where \emph{systematic pathology diagnosis}---not raw benchmark chasing---is the primary bottleneck to reliable deployment. Pairing transparent, multi-domain platforms like \texttt{ML-PEG} with rigorously audited, tool-grounded, actively falsifying diagnostic agents offers a concrete path toward catching collateral damage before it propagates into scientific discovery.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

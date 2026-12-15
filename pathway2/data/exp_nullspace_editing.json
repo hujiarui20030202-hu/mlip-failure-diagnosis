@@ -1,0 +1,211 @@
+{
+  "target_system": "03_adamantane",
+  "target_shift_kJ_mol": -77.5443,
+  "readout_dim": 144,
+  "energy_constraint_rank": 23,
+  "force_constraint_rows": 84,
+  "headline_comparisons": [
+    {
+      "method": "Baseline (Unedited)",
+      "dw_l2": 0.0,
+      "dw_rel_pct": 0.0,
+      "adamantane_pred_kJ_mol": 16.528,
+      "adamantane_err_kJ_mol": 77.544,
+      "preserved_22_mae_kJ_mol": 14.69,
+      "preserved_22_mean_drift_kJ_mol": 0.0,
+      "preserved_22_max_drift_kJ_mol": 0.0,
+      "force_drift_meV_A": {
+        "diamond_preserved": 0.0,
+        "benzene_preserved": 0.0,
+        "diamond_unseen_OOD": 0.0,
+        "benzene_unseen_OOD": 0.0
+      }
+    },
+    {
+      "method": "Method A: Unconstrained Min-Norm",
+      "dw_l2": 1.1653,
+      "dw_rel_pct": 4.59,
+      "adamantane_pred_kJ_mol": -61.016,
+      "adamantane_err_kJ_mol": -0.0,
+      "preserved_22_mae_kJ_mol": 37.381,
+      "preserved_22_mean_drift_kJ_mol": 23.8254,
+      "preserved_22_max_drift_kJ_mol": 55.813,
+      "force_drift_meV_A": {
+        "diamond_preserved": 116.976,
+        "benzene_preserved": 99.407,
+        "diamond_unseen_OOD": 204.3274,
+        "benzene_unseen_OOD": 116.7868
+      }
+    },
+    {
+      "method": "Method B: RECT (Top-20% Rel-Weight)",
+      "dw_l2": 1.3112,
+      "dw_rel_pct": 5.17,
+      "adamantane_pred_kJ_mol": -61.016,
+      "adamantane_err_kJ_mol": -0.0,
+      "preserved_22_mae_kJ_mol": 34.544,
+      "preserved_22_mean_drift_kJ_mol": 20.7385,
+      "preserved_22_max_drift_kJ_mol": 53.2591,
+      "force_drift_meV_A": {
+        "diamond_preserved": 150.1445,
+        "benzene_preserved": 104.3729,
+        "diamond_unseen_OOD": 262.9197,
+        "benzene_unseen_OOD": 128.0427
+      }
+    },
+    {
+      "method": "Method C: Energy-Only AlphaEdit (rank=23)",
+      "dw_l2": 8.9387,
+      "dw_rel_pct": 35.24,
+      "adamantane_pred_kJ_mol": -61.016,
+      "adamantane_err_kJ_mol": 0.0,
+      "preserved_22_mae_kJ_mol": 14.69,
+      "preserved_22_mean_drift_kJ_mol": 0.0,
+      "preserved_22_max_drift_kJ_mol": 0.0,
+      "force_drift_meV_A": {
+        "diamond_preserved": 170.6884,
+        "benzene_preserved": 32.7318,
+        "diamond_unseen_OOD": 296.2001,
+        "benzene_unseen_OOD": 140.0066
+      }
+    },
+    {
+      "method": "Method D: Joint E+F (alpha_F=100)",
+      "dw_l2": 11.8874,
+      "dw_rel_pct": 46.86,
+      "adamantane_pred_kJ_mol": -61.016,
+      "adamantane_err_kJ_mol": -0.0,
+      "preserved_22_mae_kJ_mol": 14.731,
+      "preserved_22_mean_drift_kJ_mol": 0.0909,
+      "preserved_22_max_drift_kJ_mol": 0.4543,
+      "force_drift_meV_A": {
+        "diamond_preserved": 9.678,
+        "benzene_preserved": 16.082,
+        "diamond_unseen_OOD": 30.824,
+        "benzene_unseen_OOD": 52.2756
+      },
+      "alpha_f": 100.0
+    },
+    {
+      "method": "Method D: Joint E+F (alpha_F=10000)",
+      "dw_l2": 14.5392,
+      "dw_rel_pct": 57.31,
+      "adamantane_pred_kJ_mol": -61.016,
+      "adamantane_err_kJ_mol": -0.0,
+      "preserved_22_mae_kJ_mol": 14.759,
+      "preserved_22_mean_drift_kJ_mol": 0.1614,
+      "preserved_22_max_drift_kJ_mol": 0.7188,
+      "force_drift_meV_A": {
+        "diamond_preserved": 4.5618,
+        "benzene_preserved": 12.7126,
+        "diamond_unseen_OOD": 24.5024,
+        "benzene_unseen_OOD": 54.4091
+      },
+      "alpha_f": 10000.0
+    }
+  ],
+  "joint_alpha_f_sweep": [
+    {
+      "method": "Method D: Joint E+F (alpha_F=0)",
+      "dw_l2": 8.7837,
+      "dw_rel_pct": 34.63,
+      "adamantane_pred_kJ_mol": -61.016,
+      "adamantane_err_kJ_mol": -0.0,
+      "preserved_22_mae_kJ_mol": 14.708,
+      "preserved_22_mean_drift_kJ_mol": 0.0691,
+      "preserved_22_max_drift_kJ_mol": 0.3046,
+      "force_drift_meV_A": {
+        "diamond_preserved": 174.0003,
+        "benzene_preserved": 32.7823,
+        "diamond_unseen_OOD": 302.2006,
+        "benzene_unseen_OOD": 141.2884
+      },
+      "alpha_f": 0.0
+    },
+    {
+      "method": "Method D: Joint E+F (alpha_F=1)",
+      "dw_l2": 9.2018,
+      "dw_rel_pct": 36.27,
+      "adamantane_pred_kJ_mol": -61.016,
+      "adamantane_err_kJ_mol": -0.0,
+      "preserved_22_mae_kJ_mol": 14.713,
+      "preserved_22_mean_drift_kJ_mol": 0.0703,
+      "preserved_22_max_drift_kJ_mol": 0.3291,
+      "force_drift_meV_A": {
+        "diamond_preserved": 55.1769,
+        "benzene_preserved": 22.0661,
+        "diamond_unseen_OOD": 118.3521,
+        "benzene_unseen_OOD": 99.5708
+      },
+      "alpha_f": 1.0
+    },
+    {
+      "method": "Method D: Joint E+F (alpha_F=10)",
+      "dw_l2": 10.4723,
+      "dw_rel_pct": 41.28,
+      "adamantane_pred_kJ_mol": -61.016,
+      "adamantane_err_kJ_mol": -0.0,
+      "preserved_22_mae_kJ_mol": 14.722,
+      "preserved_22_mean_drift_kJ_mol": 0.0742,
+      "preserved_22_max_drift_kJ_mol": 0.3851,
+      "force_drift_meV_A": {
+        "diamond_preserved": 22.3764,
+        "benzene_preserved": 12.2352,
+        "diamond_unseen_OOD": 47.604,
+        "benzene_unseen_OOD": 60.6934
+      },
+      "alpha_f": 10.0
+    },
+    {
+      "method": "Method D: Joint E+F (alpha_F=100)",
+      "dw_l2": 11.8874,
+      "dw_rel_pct": 46.86,
+      "adamantane_pred_kJ_mol": -61.016,
+      "adamantane_err_kJ_mol": -0.0,
+      "preserved_22_mae_kJ_mol": 14.731,
+      "preserved_22_mean_drift_kJ_mol": 0.0909,
+      "preserved_22_max_drift_kJ_mol": 0.4543,
+      "force_drift_meV_A": {
+        "diamond_preserved": 9.678,
+        "benzene_preserved": 16.082,
+        "diamond_unseen_OOD": 30.824,
+        "benzene_unseen_OOD": 52.2756
+      },
+      "alpha_f": 100.0
+    },
+    {
+      "method": "Method D: Joint E+F (alpha_F=1000)",
+      "dw_l2": 13.0415,
+      "dw_rel_pct": 51.41,
+      "adamantane_pred_kJ_mol": -61.016,
+      "adamantane_err_kJ_mol": -0.0,
+      "preserved_22_mae_kJ_mol": 14.742,
+      "preserved_22_mean_drift_kJ_mol": 0.1098,
+      "preserved_22_max_drift_kJ_mol": 0.5533,
+      "force_drift_meV_A": {
+        "diamond_preserved": 5.3215,
+        "benzene_preserved": 8.9384,
+        "diamond_unseen_OOD": 27.338,
+        "benzene_unseen_OOD": 51.6715
+      },
+      "alpha_f": 1000.0
+    },
+    {
+      "method": "Method D: Joint E+F (alpha_F=10000)",
+      "dw_l2": 14.5392,
+      "dw_rel_pct": 57.31,
+      "adamantane_pred_kJ_mol": -61.016,
+      "adamantane_err_kJ_mol": -0.0,
+      "preserved_22_mae_kJ_mol": 14.759,
+      "preserved_22_mean_drift_kJ_mol": 0.1614,
+      "preserved_22_max_drift_kJ_mol": 0.7188,
+      "force_drift_meV_A": {
+        "diamond_preserved": 4.5618,
+        "benzene_preserved": 12.7126,
+        "diamond_unseen_OOD": 24.5024,
+        "benzene_unseen_OOD": 54.4091
+      },
+      "alpha_f": 10000.0
+    }
+  ]
+}

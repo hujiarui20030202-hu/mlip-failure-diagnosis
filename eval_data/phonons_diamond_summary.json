@@ -1,0 +1,58 @@
+{
+  "benchmark": "phonons_diamond",
+  "thresholds": {
+    "Band MAE": {
+      "good": 0.0,
+      "bad": 1.0,
+      "unit": "THz",
+      "level_of_theory": "RSCAN"
+    },
+    "\u0394\u03b3": {
+      "good": 0.0,
+      "bad": 0.2,
+      "unit": "-",
+      "level_of_theory": "RSCAN"
+    },
+    "\u0394\u03b8_D (K)": {
+      "good": 0.0,
+      "bad": 90.0,
+      "unit": "K",
+      "level_of_theory": "RSCAN"
+    },
+    "\u0394\u03ba_L (W/m/K)": {
+      "good": 0.0,
+      "bad": 400.0,
+      "unit": "W/m/K",
+      "level_of_theory": "RSCAN"
+    }
+  },
+  "results": [
+    {
+      "MLIP": "mace-mp-0a",
+      "Band MAE": 3.9128738013921054,
+      "\u0394\u03b3": 1.108183551822483,
+      "\u0394\u03b8_D (K)": 184.80300396113535,
+      "\u0394\u03ba_L (W/m/K)": 624.728893915325,
+      "id": "mace-mp-0a",
+      "Score": 0.0
+    },
+    {
+      "MLIP": "mace-mp-0b3",
+      "Band MAE": 1.4809692236757679,
+      "\u0394\u03b3": 0.2521265314067487,
+      "\u0394\u03b8_D (K)": 79.33328325930006,
+      "\u0394\u03ba_L (W/m/K)": 420.9922843629678,
+      "id": "mace-mp-0b3",
+      "Score": 0.023703814979333198
+    },
+    {
+      "MLIP": "mace-mpa-0",
+      "Band MAE": 0.899345645137963,
+      "\u0394\u03b3": 0.18916913788476586,
+      "\u0394\u03b8_D (K)": 83.48146607215608,
+      "\u0394\u03ba_L (W/m/K)": 242.22028387318574,
+      "id": "mace-mpa-0",
+      "Score": 0.14446809307422034
+    }
+  ]
+}

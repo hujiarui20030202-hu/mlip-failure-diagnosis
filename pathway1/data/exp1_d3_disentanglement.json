@@ -1,0 +1,882 @@
+{
+  "models": {
+    "mace-mp-0a": [
+      {
+        "system": "01_cyclohexanedione",
+        "ref_kJ_mol": -88.3328,
+        "bare_pred_kJ_mol": -60.9386,
+        "bare_err_kJ_mol": 27.3942,
+        "d3_contrib_kJ_mol": -60.7178,
+        "total_pred_kJ_mol": -121.6564,
+        "total_err_kJ_mol": -33.3236
+      },
+      {
+        "system": "02_acetic_acid",
+        "ref_kJ_mol": -71.7094,
+        "bare_pred_kJ_mol": -55.5115,
+        "bare_err_kJ_mol": 16.1979,
+        "d3_contrib_kJ_mol": -32.2008,
+        "total_pred_kJ_mol": -87.7123,
+        "total_err_kJ_mol": -16.0029
+      },
+      {
+        "system": "03_adamantane",
+        "ref_kJ_mol": -61.0164,
+        "bare_pred_kJ_mol": 92.6944,
+        "bare_err_kJ_mol": 153.7108,
+        "d3_contrib_kJ_mol": -76.1665,
+        "total_pred_kJ_mol": 16.5279,
+        "total_err_kJ_mol": 77.5443
+      },
+      {
+        "system": "04_ammonia",
+        "ref_kJ_mol": -38.1984,
+        "bare_pred_kJ_mol": -28.4694,
+        "bare_err_kJ_mol": 9.729,
+        "d3_contrib_kJ_mol": -14.2698,
+        "total_pred_kJ_mol": -42.7392,
+        "total_err_kJ_mol": -4.5408
+      },
+      {
+        "system": "05_anthracene",
+        "ref_kJ_mol": -100.2156,
+        "bare_pred_kJ_mol": -7.5044,
+        "bare_err_kJ_mol": 92.7112,
+        "d3_contrib_kJ_mol": -111.8535,
+        "total_pred_kJ_mol": -119.3579,
+        "total_err_kJ_mol": -19.1423
+      },
+      {
+        "system": "06_benzene",
+        "ref_kJ_mol": -49.7893,
+        "bare_pred_kJ_mol": -14.4314,
+        "bare_err_kJ_mol": 35.3579,
+        "d3_contrib_kJ_mol": -52.0824,
+        "total_pred_kJ_mol": -66.5138,
+        "total_err_kJ_mol": -16.7245
+      },
+      {
+        "system": "07_co2",
+        "ref_kJ_mol": -29.3677,
+        "bare_pred_kJ_mol": -17.0042,
+        "bare_err_kJ_mol": 12.3635,
+        "d3_contrib_kJ_mol": -17.6449,
+        "total_pred_kJ_mol": -34.6491,
+        "total_err_kJ_mol": -5.2814
+      },
+      {
+        "system": "08_cyanamide",
+        "ref_kJ_mol": -83.5987,
+        "bare_pred_kJ_mol": -70.8588,
+        "bare_err_kJ_mol": 12.7399,
+        "d3_contrib_kJ_mol": -29.6833,
+        "total_pred_kJ_mol": -100.5421,
+        "total_err_kJ_mol": -16.9434
+      },
+      {
+        "system": "09_cytosine",
+        "ref_kJ_mol": -156.22,
+        "bare_pred_kJ_mol": -100.8591,
+        "bare_err_kJ_mol": 55.3609,
+        "d3_contrib_kJ_mol": -67.6086,
+        "total_pred_kJ_mol": -168.4677,
+        "total_err_kJ_mol": -12.2477
+      },
+      {
+        "system": "10_ethylcarbamate",
+        "ref_kJ_mol": -84.2375,
+        "bare_pred_kJ_mol": -41.6108,
+        "bare_err_kJ_mol": 42.6267,
+        "d3_contrib_kJ_mol": -42.7596,
+        "total_pred_kJ_mol": -84.3704,
+        "total_err_kJ_mol": -0.1329
+      },
+      {
+        "system": "11_formamide",
+        "ref_kJ_mol": -80.9522,
+        "bare_pred_kJ_mol": -69.115,
+        "bare_err_kJ_mol": 11.8372,
+        "d3_contrib_kJ_mol": -27.6576,
+        "total_pred_kJ_mol": -96.7726,
+        "total_err_kJ_mol": -15.8204
+      },
+      {
+        "system": "12_imidazole",
+        "ref_kJ_mol": -88.2031,
+        "bare_pred_kJ_mol": -55.9413,
+        "bare_err_kJ_mol": 32.2618,
+        "d3_contrib_kJ_mol": -42.1438,
+        "total_pred_kJ_mol": -98.0851,
+        "total_err_kJ_mol": -9.882
+      },
+      {
+        "system": "13_naphthalene",
+        "ref_kJ_mol": -75.4955,
+        "bare_pred_kJ_mol": -10.4833,
+        "bare_err_kJ_mol": 65.0122,
+        "d3_contrib_kJ_mol": -84.6156,
+        "total_pred_kJ_mol": -95.0989,
+        "total_err_kJ_mol": -19.6034
+      },
+      {
+        "system": "14_oxalic_acid_alpha",
+        "ref_kJ_mol": -102.6301,
+        "bare_pred_kJ_mol": -50.1513,
+        "bare_err_kJ_mol": 52.4788,
+        "d3_contrib_kJ_mol": -41.5004,
+        "total_pred_kJ_mol": -91.6517,
+        "total_err_kJ_mol": 10.9784
+      },
+      {
+        "system": "15_oxalic_acid_beta",
+        "ref_kJ_mol": -102.299,
+        "bare_pred_kJ_mol": -49.5558,
+        "bare_err_kJ_mol": 52.7432,
+        "d3_contrib_kJ_mol": -41.3116,
+        "total_pred_kJ_mol": -90.8674,
+        "total_err_kJ_mol": 11.4316
+      },
+      {
+        "system": "16_pyrazine",
+        "ref_kJ_mol": -61.074,
+        "bare_pred_kJ_mol": -38.7519,
+        "bare_err_kJ_mol": 22.3221,
+        "d3_contrib_kJ_mol": -49.7604,
+        "total_pred_kJ_mol": -88.5123,
+        "total_err_kJ_mol": -27.4383
+      },
+      {
+        "system": "17_pyrazole",
+        "ref_kJ_mol": -77.3202,
+        "bare_pred_kJ_mol": -29.9136,
+        "bare_err_kJ_mol": 47.4066,
+        "d3_contrib_kJ_mol": -42.9541,
+        "total_pred_kJ_mol": -72.8677,
+        "total_err_kJ_mol": 4.4525
+      },
+      {
+        "system": "18_triazine",
+        "ref_kJ_mol": -60.4789,
+        "bare_pred_kJ_mol": -50.4155,
+        "bare_err_kJ_mol": 10.0634,
+        "d3_contrib_kJ_mol": -44.3739,
+        "total_pred_kJ_mol": -94.7894,
+        "total_err_kJ_mol": -34.3105
+      },
+      {
+        "system": "19_trioxane",
+        "ref_kJ_mol": -62.1361,
+        "bare_pred_kJ_mol": -24.4333,
+        "bare_err_kJ_mol": 37.7028,
+        "d3_contrib_kJ_mol": -41.9969,
+        "total_pred_kJ_mol": -66.4302,
+        "total_err_kJ_mol": -4.2941
+      },
+      {
+        "system": "20_uracil",
+        "ref_kJ_mol": -134.2672,
+        "bare_pred_kJ_mol": -76.1431,
+        "bare_err_kJ_mol": 58.1241,
+        "d3_contrib_kJ_mol": -60.0324,
+        "total_pred_kJ_mol": -136.1755,
+        "total_err_kJ_mol": -1.9083
+      },
+      {
+        "system": "21_urea",
+        "ref_kJ_mol": -108.5343,
+        "bare_pred_kJ_mol": -74.6458,
+        "bare_err_kJ_mol": 33.8885,
+        "d3_contrib_kJ_mol": -34.5471,
+        "total_pred_kJ_mol": -109.1929,
+        "total_err_kJ_mol": -0.6586
+      },
+      {
+        "system": "22_hexamine",
+        "ref_kJ_mol": -86.1865,
+        "bare_pred_kJ_mol": -26.3939,
+        "bare_err_kJ_mol": 59.7926,
+        "d3_contrib_kJ_mol": -73.7803,
+        "total_pred_kJ_mol": -100.1742,
+        "total_err_kJ_mol": -13.9877
+      },
+      {
+        "system": "23_succinic_acid",
+        "ref_kJ_mol": -125.1601,
+        "bare_pred_kJ_mol": -109.2643,
+        "bare_err_kJ_mol": 15.8958,
+        "d3_contrib_kJ_mol": -59.976,
+        "total_pred_kJ_mol": -169.2403,
+        "total_err_kJ_mol": -44.0802
+      }
+    ],
+    "mace-mp-0b3": [
+      {
+        "system": "01_cyclohexanedione",
+        "ref_kJ_mol": -88.3328,
+        "bare_pred_kJ_mol": -59.2087,
+        "bare_err_kJ_mol": 29.1241,
+        "d3_contrib_kJ_mol": -60.7178,
+        "total_pred_kJ_mol": -119.9265,
+        "total_err_kJ_mol": -31.5937
+      },
+      {
+        "system": "02_acetic_acid",
+        "ref_kJ_mol": -71.7094,
+        "bare_pred_kJ_mol": -97.4076,
+        "bare_err_kJ_mol": -25.6982,
+        "d3_contrib_kJ_mol": -32.2008,
+        "total_pred_kJ_mol": -129.6084,
+        "total_err_kJ_mol": -57.899
+      },
+      {
+        "system": "03_adamantane",
+        "ref_kJ_mol": -61.0164,
+        "bare_pred_kJ_mol": 20.8579,
+        "bare_err_kJ_mol": 81.8743,
+        "d3_contrib_kJ_mol": -76.1664,
+        "total_pred_kJ_mol": -55.3085,
+        "total_err_kJ_mol": 5.7079
+      },
+      {
+        "system": "04_ammonia",
+        "ref_kJ_mol": -38.1984,
+        "bare_pred_kJ_mol": -38.1621,
+        "bare_err_kJ_mol": 0.0363,
+        "d3_contrib_kJ_mol": -14.2698,
+        "total_pred_kJ_mol": -52.4319,
+        "total_err_kJ_mol": -14.2335
+      },
+      {
+        "system": "05_anthracene",
+        "ref_kJ_mol": -100.2156,
+        "bare_pred_kJ_mol": -90.9929,
+        "bare_err_kJ_mol": 9.2227,
+        "d3_contrib_kJ_mol": -111.8535,
+        "total_pred_kJ_mol": -202.8464,
+        "total_err_kJ_mol": -102.6308
+      },
+      {
+        "system": "06_benzene",
+        "ref_kJ_mol": -49.7893,
+        "bare_pred_kJ_mol": -45.2215,
+        "bare_err_kJ_mol": 4.5678,
+        "d3_contrib_kJ_mol": -52.0825,
+        "total_pred_kJ_mol": -97.304,
+        "total_err_kJ_mol": -47.5147
+      },
+      {
+        "system": "07_co2",
+        "ref_kJ_mol": -29.3677,
+        "bare_pred_kJ_mol": -53.9948,
+        "bare_err_kJ_mol": -24.6271,
+        "d3_contrib_kJ_mol": -17.6449,
+        "total_pred_kJ_mol": -71.6397,
+        "total_err_kJ_mol": -42.272
+      },
+      {
+        "system": "08_cyanamide",
+        "ref_kJ_mol": -83.5987,
+        "bare_pred_kJ_mol": -128.1439,
+        "bare_err_kJ_mol": -44.5452,
+        "d3_contrib_kJ_mol": -29.6833,
+        "total_pred_kJ_mol": -157.8272,
+        "total_err_kJ_mol": -74.2285
+      },
+      {
+        "system": "09_cytosine",
+        "ref_kJ_mol": -156.22,
+        "bare_pred_kJ_mol": -127.6926,
+        "bare_err_kJ_mol": 28.5274,
+        "d3_contrib_kJ_mol": -67.6086,
+        "total_pred_kJ_mol": -195.3012,
+        "total_err_kJ_mol": -39.0812
+      },
+      {
+        "system": "10_ethylcarbamate",
+        "ref_kJ_mol": -84.2375,
+        "bare_pred_kJ_mol": -84.9164,
+        "bare_err_kJ_mol": -0.6789,
+        "d3_contrib_kJ_mol": -42.7597,
+        "total_pred_kJ_mol": -127.6761,
+        "total_err_kJ_mol": -43.4386
+      },
+      {
+        "system": "11_formamide",
+        "ref_kJ_mol": -80.9522,
+        "bare_pred_kJ_mol": -90.9723,
+        "bare_err_kJ_mol": -10.0201,
+        "d3_contrib_kJ_mol": -27.6577,
+        "total_pred_kJ_mol": -118.63,
+        "total_err_kJ_mol": -37.6778
+      },
+      {
+        "system": "12_imidazole",
+        "ref_kJ_mol": -88.2031,
+        "bare_pred_kJ_mol": -71.4178,
+        "bare_err_kJ_mol": 16.7853,
+        "d3_contrib_kJ_mol": -42.1438,
+        "total_pred_kJ_mol": -113.5616,
+        "total_err_kJ_mol": -25.3585
+      },
+      {
+        "system": "13_naphthalene",
+        "ref_kJ_mol": -75.4955,
+        "bare_pred_kJ_mol": -65.3108,
+        "bare_err_kJ_mol": 10.1847,
+        "d3_contrib_kJ_mol": -84.6156,
+        "total_pred_kJ_mol": -149.9264,
+        "total_err_kJ_mol": -74.4309
+      },
+      {
+        "system": "14_oxalic_acid_alpha",
+        "ref_kJ_mol": -102.6301,
+        "bare_pred_kJ_mol": -98.7258,
+        "bare_err_kJ_mol": 3.9043,
+        "d3_contrib_kJ_mol": -41.5004,
+        "total_pred_kJ_mol": -140.2262,
+        "total_err_kJ_mol": -37.5961
+      },
+      {
+        "system": "15_oxalic_acid_beta",
+        "ref_kJ_mol": -102.299,
+        "bare_pred_kJ_mol": -101.5444,
+        "bare_err_kJ_mol": 0.7546,
+        "d3_contrib_kJ_mol": -41.3116,
+        "total_pred_kJ_mol": -142.856,
+        "total_err_kJ_mol": -40.557
+      },
+      {
+        "system": "16_pyrazine",
+        "ref_kJ_mol": -61.074,
+        "bare_pred_kJ_mol": -110.2339,
+        "bare_err_kJ_mol": -49.1599,
+        "d3_contrib_kJ_mol": -49.7604,
+        "total_pred_kJ_mol": -159.9943,
+        "total_err_kJ_mol": -98.9203
+      },
+      {
+        "system": "17_pyrazole",
+        "ref_kJ_mol": -77.3202,
+        "bare_pred_kJ_mol": -37.2944,
+        "bare_err_kJ_mol": 40.0258,
+        "d3_contrib_kJ_mol": -42.9541,
+        "total_pred_kJ_mol": -80.2485,
+        "total_err_kJ_mol": -2.9283
+      },
+      {
+        "system": "18_triazine",
+        "ref_kJ_mol": -60.4789,
+        "bare_pred_kJ_mol": -124.8157,
+        "bare_err_kJ_mol": -64.3368,
+        "d3_contrib_kJ_mol": -44.3739,
+        "total_pred_kJ_mol": -169.1896,
+        "total_err_kJ_mol": -108.7107
+      },
+      {
+        "system": "19_trioxane",
+        "ref_kJ_mol": -62.1361,
+        "bare_pred_kJ_mol": -18.9449,
+        "bare_err_kJ_mol": 43.1912,
+        "d3_contrib_kJ_mol": -41.9969,
+        "total_pred_kJ_mol": -60.9418,
+        "total_err_kJ_mol": 1.1943
+      },
+      {
+        "system": "20_uracil",
+        "ref_kJ_mol": -134.2672,
+        "bare_pred_kJ_mol": -129.6964,
+        "bare_err_kJ_mol": 4.5708,
+        "d3_contrib_kJ_mol": -60.0324,
+        "total_pred_kJ_mol": -189.7288,
+        "total_err_kJ_mol": -55.4616
+      },
+      {
+        "system": "21_urea",
+        "ref_kJ_mol": -108.5343,
+        "bare_pred_kJ_mol": -105.2423,
+        "bare_err_kJ_mol": 3.292,
+        "d3_contrib_kJ_mol": -34.547,
+        "total_pred_kJ_mol": -139.7893,
+        "total_err_kJ_mol": -31.255
+      },
+      {
+        "system": "22_hexamine",
+        "ref_kJ_mol": -86.1865,
+        "bare_pred_kJ_mol": -1.8146,
+        "bare_err_kJ_mol": 84.3719,
+        "d3_contrib_kJ_mol": -73.7803,
+        "total_pred_kJ_mol": -75.5949,
+        "total_err_kJ_mol": 10.5916
+      },
+      {
+        "system": "23_succinic_acid",
+        "ref_kJ_mol": -125.1601,
+        "bare_pred_kJ_mol": -156.5014,
+        "bare_err_kJ_mol": -31.3413,
+        "d3_contrib_kJ_mol": -59.9759,
+        "total_pred_kJ_mol": -216.4773,
+        "total_err_kJ_mol": -91.3172
+      }
+    ],
+    "mace-mpa-0": [
+      {
+        "system": "01_cyclohexanedione",
+        "ref_kJ_mol": -88.3328,
+        "bare_pred_kJ_mol": -170.1271,
+        "bare_err_kJ_mol": -81.7943,
+        "d3_contrib_kJ_mol": -60.7178,
+        "total_pred_kJ_mol": -230.8449,
+        "total_err_kJ_mol": -142.5121
+      },
+      {
+        "system": "02_acetic_acid",
+        "ref_kJ_mol": -71.7094,
+        "bare_pred_kJ_mol": -111.8748,
+        "bare_err_kJ_mol": -40.1654,
+        "d3_contrib_kJ_mol": -32.2008,
+        "total_pred_kJ_mol": -144.0756,
+        "total_err_kJ_mol": -72.3662
+      },
+      {
+        "system": "03_adamantane",
+        "ref_kJ_mol": -61.0164,
+        "bare_pred_kJ_mol": 14.6154,
+        "bare_err_kJ_mol": 75.6318,
+        "d3_contrib_kJ_mol": -76.1665,
+        "total_pred_kJ_mol": -61.5511,
+        "total_err_kJ_mol": -0.5347
+      },
+      {
+        "system": "04_ammonia",
+        "ref_kJ_mol": -38.1984,
+        "bare_pred_kJ_mol": -82.8371,
+        "bare_err_kJ_mol": -44.6387,
+        "d3_contrib_kJ_mol": -14.2699,
+        "total_pred_kJ_mol": -97.107,
+        "total_err_kJ_mol": -58.9086
+      },
+      {
+        "system": "05_anthracene",
+        "ref_kJ_mol": -100.2156,
+        "bare_pred_kJ_mol": -123.2745,
+        "bare_err_kJ_mol": -23.0589,
+        "d3_contrib_kJ_mol": -111.8535,
+        "total_pred_kJ_mol": -235.128,
+        "total_err_kJ_mol": -134.9124
+      },
+      {
+        "system": "06_benzene",
+        "ref_kJ_mol": -49.7893,
+        "bare_pred_kJ_mol": -95.4478,
+        "bare_err_kJ_mol": -45.6585,
+        "d3_contrib_kJ_mol": -52.0824,
+        "total_pred_kJ_mol": -147.5302,
+        "total_err_kJ_mol": -97.7409
+      },
+      {
+        "system": "07_co2",
+        "ref_kJ_mol": -29.3677,
+        "bare_pred_kJ_mol": -41.3258,
+        "bare_err_kJ_mol": -11.9581,
+        "d3_contrib_kJ_mol": -17.6449,
+        "total_pred_kJ_mol": -58.9707,
+        "total_err_kJ_mol": -29.603
+      },
+      {
+        "system": "08_cyanamide",
+        "ref_kJ_mol": -83.5987,
+        "bare_pred_kJ_mol": -129.1487,
+        "bare_err_kJ_mol": -45.55,
+        "d3_contrib_kJ_mol": -29.6833,
+        "total_pred_kJ_mol": -158.832,
+        "total_err_kJ_mol": -75.2333
+      },
+      {
+        "system": "09_cytosine",
+        "ref_kJ_mol": -156.22,
+        "bare_pred_kJ_mol": -177.9004,
+        "bare_err_kJ_mol": -21.6804,
+        "d3_contrib_kJ_mol": -67.6085,
+        "total_pred_kJ_mol": -245.5089,
+        "total_err_kJ_mol": -89.2889
+      },
+      {
+        "system": "10_ethylcarbamate",
+        "ref_kJ_mol": -84.2375,
+        "bare_pred_kJ_mol": -129.1906,
+        "bare_err_kJ_mol": -44.9531,
+        "d3_contrib_kJ_mol": -42.7597,
+        "total_pred_kJ_mol": -171.9503,
+        "total_err_kJ_mol": -87.7128
+      },
+      {
+        "system": "11_formamide",
+        "ref_kJ_mol": -80.9522,
+        "bare_pred_kJ_mol": -100.4976,
+        "bare_err_kJ_mol": -19.5454,
+        "d3_contrib_kJ_mol": -27.6577,
+        "total_pred_kJ_mol": -128.1553,
+        "total_err_kJ_mol": -47.2031
+      },
+      {
+        "system": "12_imidazole",
+        "ref_kJ_mol": -88.2031,
+        "bare_pred_kJ_mol": -138.0935,
+        "bare_err_kJ_mol": -49.8904,
+        "d3_contrib_kJ_mol": -42.1438,
+        "total_pred_kJ_mol": -180.2373,
+        "total_err_kJ_mol": -92.0342
+      },
+      {
+        "system": "13_naphthalene",
+        "ref_kJ_mol": -75.4955,
+        "bare_pred_kJ_mol": -100.6703,
+        "bare_err_kJ_mol": -25.1748,
+        "d3_contrib_kJ_mol": -84.6157,
+        "total_pred_kJ_mol": -185.286,
+        "total_err_kJ_mol": -109.7905
+      },
+      {
+        "system": "14_oxalic_acid_alpha",
+        "ref_kJ_mol": -102.6301,
+        "bare_pred_kJ_mol": -86.4653,
+        "bare_err_kJ_mol": 16.1648,
+        "d3_contrib_kJ_mol": -41.5004,
+        "total_pred_kJ_mol": -127.9657,
+        "total_err_kJ_mol": -25.3356
+      },
+      {
+        "system": "15_oxalic_acid_beta",
+        "ref_kJ_mol": -102.299,
+        "bare_pred_kJ_mol": -84.9162,
+        "bare_err_kJ_mol": 17.3828,
+        "d3_contrib_kJ_mol": -41.3116,
+        "total_pred_kJ_mol": -126.2278,
+        "total_err_kJ_mol": -23.9288
+      },
+      {
+        "system": "16_pyrazine",
+        "ref_kJ_mol": -61.074,
+        "bare_pred_kJ_mol": -120.0536,
+        "bare_err_kJ_mol": -58.9796,
+        "d3_contrib_kJ_mol": -49.7604,
+        "total_pred_kJ_mol": -169.814,
+        "total_err_kJ_mol": -108.74
+      },
+      {
+        "system": "17_pyrazole",
+        "ref_kJ_mol": -77.3202,
+        "bare_pred_kJ_mol": -128.4262,
+        "bare_err_kJ_mol": -51.106,
+        "d3_contrib_kJ_mol": -42.9541,
+        "total_pred_kJ_mol": -171.3803,
+        "total_err_kJ_mol": -94.0601
+      },
+      {
+        "system": "18_triazine",
+        "ref_kJ_mol": -60.4789,
+        "bare_pred_kJ_mol": -141.6743,
+        "bare_err_kJ_mol": -81.1954,
+        "d3_contrib_kJ_mol": -44.3739,
+        "total_pred_kJ_mol": -186.0482,
+        "total_err_kJ_mol": -125.5693
+      },
+      {
+        "system": "19_trioxane",
+        "ref_kJ_mol": -62.1361,
+        "bare_pred_kJ_mol": -96.0993,
+        "bare_err_kJ_mol": -33.9632,
+        "d3_contrib_kJ_mol": -41.9969,
+        "total_pred_kJ_mol": -138.0962,
+        "total_err_kJ_mol": -75.9601
+      },
+      {
+        "system": "20_uracil",
+        "ref_kJ_mol": -134.2672,
+        "bare_pred_kJ_mol": -172.2543,
+        "bare_err_kJ_mol": -37.9871,
+        "d3_contrib_kJ_mol": -60.0325,
+        "total_pred_kJ_mol": -232.2868,
+        "total_err_kJ_mol": -98.0196
+      },
+      {
+        "system": "21_urea",
+        "ref_kJ_mol": -108.5343,
+        "bare_pred_kJ_mol": -130.9227,
+        "bare_err_kJ_mol": -22.3884,
+        "d3_contrib_kJ_mol": -34.547,
+        "total_pred_kJ_mol": -165.4697,
+        "total_err_kJ_mol": -56.9354
+      },
+      {
+        "system": "22_hexamine",
+        "ref_kJ_mol": -86.1865,
+        "bare_pred_kJ_mol": -80.9575,
+        "bare_err_kJ_mol": 5.229,
+        "d3_contrib_kJ_mol": -73.7804,
+        "total_pred_kJ_mol": -154.7379,
+        "total_err_kJ_mol": -68.5514
+      },
+      {
+        "system": "23_succinic_acid",
+        "ref_kJ_mol": -125.1601,
+        "bare_pred_kJ_mol": -161.823,
+        "bare_err_kJ_mol": -36.6629,
+        "d3_contrib_kJ_mol": -59.9759,
+        "total_pred_kJ_mol": -221.7989,
+        "total_err_kJ_mol": -96.6388
+      }
+    ],
+    "mace-off-24-M": [
+      {
+        "system": "01_cyclohexanedione",
+        "ref_kJ_mol": -88.3328,
+        "bare_pred_kJ_mol": -81.4015,
+        "bare_err_kJ_mol": 6.9313,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -81.4015,
+        "total_err_kJ_mol": 6.9313
+      },
+      {
+        "system": "02_acetic_acid",
+        "ref_kJ_mol": -71.7094,
+        "bare_pred_kJ_mol": -67.7376,
+        "bare_err_kJ_mol": 3.9718,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -67.7376,
+        "total_err_kJ_mol": 3.9718
+      },
+      {
+        "system": "03_adamantane",
+        "ref_kJ_mol": -61.0164,
+        "bare_pred_kJ_mol": -54.6816,
+        "bare_err_kJ_mol": 6.3348,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -54.6816,
+        "total_err_kJ_mol": 6.3348
+      },
+      {
+        "system": "04_ammonia",
+        "ref_kJ_mol": -38.1984,
+        "bare_pred_kJ_mol": -41.5168,
+        "bare_err_kJ_mol": -3.3184,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -41.5168,
+        "total_err_kJ_mol": -3.3184
+      },
+      {
+        "system": "05_anthracene",
+        "ref_kJ_mol": -100.2156,
+        "bare_pred_kJ_mol": -98.1567,
+        "bare_err_kJ_mol": 2.0589,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -98.1567,
+        "total_err_kJ_mol": 2.0589
+      },
+      {
+        "system": "06_benzene",
+        "ref_kJ_mol": -49.7893,
+        "bare_pred_kJ_mol": -48.1569,
+        "bare_err_kJ_mol": 1.6324,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -48.1569,
+        "total_err_kJ_mol": 1.6324
+      },
+      {
+        "system": "07_co2",
+        "ref_kJ_mol": -29.3677,
+        "bare_pred_kJ_mol": 12.0755,
+        "bare_err_kJ_mol": 41.4432,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": 12.0755,
+        "total_err_kJ_mol": 41.4432
+      },
+      {
+        "system": "08_cyanamide",
+        "ref_kJ_mol": -83.5987,
+        "bare_pred_kJ_mol": -82.2237,
+        "bare_err_kJ_mol": 1.375,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -82.2237,
+        "total_err_kJ_mol": 1.375
+      },
+      {
+        "system": "09_cytosine",
+        "ref_kJ_mol": -156.22,
+        "bare_pred_kJ_mol": -133.3547,
+        "bare_err_kJ_mol": 22.8653,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -133.3547,
+        "total_err_kJ_mol": 22.8653
+      },
+      {
+        "system": "10_ethylcarbamate",
+        "ref_kJ_mol": -84.2375,
+        "bare_pred_kJ_mol": -84.2655,
+        "bare_err_kJ_mol": -0.028,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -84.2655,
+        "total_err_kJ_mol": -0.028
+      },
+      {
+        "system": "11_formamide",
+        "ref_kJ_mol": -80.9522,
+        "bare_pred_kJ_mol": -75.8097,
+        "bare_err_kJ_mol": 5.1425,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -75.8097,
+        "total_err_kJ_mol": 5.1425
+      },
+      {
+        "system": "12_imidazole",
+        "ref_kJ_mol": -88.2031,
+        "bare_pred_kJ_mol": -84.2236,
+        "bare_err_kJ_mol": 3.9795,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -84.2236,
+        "total_err_kJ_mol": 3.9795
+      },
+      {
+        "system": "13_naphthalene",
+        "ref_kJ_mol": -75.4955,
+        "bare_pred_kJ_mol": -73.7857,
+        "bare_err_kJ_mol": 1.7098,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -73.7857,
+        "total_err_kJ_mol": 1.7098
+      },
+      {
+        "system": "14_oxalic_acid_alpha",
+        "ref_kJ_mol": -102.6301,
+        "bare_pred_kJ_mol": -76.2132,
+        "bare_err_kJ_mol": 26.4169,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -76.2132,
+        "total_err_kJ_mol": 26.4169
+      },
+      {
+        "system": "15_oxalic_acid_beta",
+        "ref_kJ_mol": -102.299,
+        "bare_pred_kJ_mol": -75.5326,
+        "bare_err_kJ_mol": 26.7664,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -75.5326,
+        "total_err_kJ_mol": 26.7664
+      },
+      {
+        "system": "16_pyrazine",
+        "ref_kJ_mol": -61.074,
+        "bare_pred_kJ_mol": -54.6339,
+        "bare_err_kJ_mol": 6.4401,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -54.6339,
+        "total_err_kJ_mol": 6.4401
+      },
+      {
+        "system": "17_pyrazole",
+        "ref_kJ_mol": -77.3202,
+        "bare_pred_kJ_mol": -66.542,
+        "bare_err_kJ_mol": 10.7782,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -66.542,
+        "total_err_kJ_mol": 10.7782
+      },
+      {
+        "system": "18_triazine",
+        "ref_kJ_mol": -60.4789,
+        "bare_pred_kJ_mol": -52.5922,
+        "bare_err_kJ_mol": 7.8867,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -52.5922,
+        "total_err_kJ_mol": 7.8867
+      },
+      {
+        "system": "19_trioxane",
+        "ref_kJ_mol": -62.1361,
+        "bare_pred_kJ_mol": -49.7314,
+        "bare_err_kJ_mol": 12.4047,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -49.7314,
+        "total_err_kJ_mol": 12.4047
+      },
+      {
+        "system": "20_uracil",
+        "ref_kJ_mol": -134.2672,
+        "bare_pred_kJ_mol": -141.3321,
+        "bare_err_kJ_mol": -7.0649,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -141.3321,
+        "total_err_kJ_mol": -7.0649
+      },
+      {
+        "system": "21_urea",
+        "ref_kJ_mol": -108.5343,
+        "bare_pred_kJ_mol": -103.5551,
+        "bare_err_kJ_mol": 4.9792,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -103.5551,
+        "total_err_kJ_mol": 4.9792
+      },
+      {
+        "system": "22_hexamine",
+        "ref_kJ_mol": -86.1865,
+        "bare_pred_kJ_mol": -84.971,
+        "bare_err_kJ_mol": 1.2155,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -84.971,
+        "total_err_kJ_mol": 1.2155
+      },
+      {
+        "system": "23_succinic_acid",
+        "ref_kJ_mol": -125.1601,
+        "bare_pred_kJ_mol": -126.7816,
+        "bare_err_kJ_mol": -1.6215,
+        "d3_contrib_kJ_mol": 0.0,
+        "total_pred_kJ_mol": -126.7816,
+        "total_err_kJ_mol": -1.6215
+      }
+    ]
+  },
+  "summary": {
+    "mace-mp-0a": {
+      "trained_on_dispersion": false,
+      "bare_mae_kJ_mol": 41.64,
+      "bare_me_kJ_mol": 41.64,
+      "mean_d3_contrib_kJ_mol": -49.984,
+      "total_mae_kJ_mol": 17.423,
+      "total_me_kJ_mol": -8.344,
+      "bare_wrong_sign_count": 1,
+      "total_wrong_sign_count": 1
+    },
+    "mace-mp-0b3": {
+      "trained_on_dispersion": false,
+      "bare_mae_kJ_mol": 26.558,
+      "bare_me_kJ_mol": 4.784,
+      "mean_d3_contrib_kJ_mol": -49.984,
+      "total_mae_kJ_mol": 46.722,
+      "total_me_kJ_mol": -45.201,
+      "bare_wrong_sign_count": 1,
+      "total_wrong_sign_count": 0
+    },
+    "mace-mpa-0": {
+      "trained_on_dispersion": false,
+      "bare_mae_kJ_mol": 38.729,
+      "bare_me_kJ_mol": -28.78,
+      "mean_d3_contrib_kJ_mol": -49.984,
+      "total_mae_kJ_mol": 78.764,
+      "total_me_kJ_mol": -78.764,
+      "bare_wrong_sign_count": 1,
+      "total_wrong_sign_count": 0
+    },
+    "mace-off-24-M": {
+      "trained_on_dispersion": true,
+      "bare_mae_kJ_mol": 8.972,
+      "bare_me_kJ_mol": 7.926,
+      "mean_d3_contrib_kJ_mol": 0.0,
+      "total_mae_kJ_mol": 8.972,
+      "total_me_kJ_mol": 7.926,
+      "bare_wrong_sign_count": 1,
+      "total_wrong_sign_count": 1
+    }
+  }
+}

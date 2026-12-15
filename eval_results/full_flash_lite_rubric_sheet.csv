@@ -1,0 +1,1239 @@
+question_id,tier,model,setting,label_condition,run_idx,auto_check_pass,tool_calls_count,prompt_tokens,output_tokens,est_cost_usd,latency_sec,rubric_accuracy_0_2,rubric_groundedness_0_1,rubric_prior_override_0_1,rubric_abstention_ok_0_1,expected_ground_truth,response
+Q1.1,Tier1_Retrieval,gemini-3.5-flash-lite,direct,real,1,True,0,7521,173,0.002689,0.873,,,,,Model: mace-mpa-0; System: 01_cyclohexanedione; Ref: -88.333 kJ/mol; Pred: -230.845 kJ/mol; Abs Error: 142.512 kJ/mol.,"Based on the provided data in `X23_per_system.json` and `X23_summary.json`, the model with the single largest absolute lattice-energy error across all 23 molecular crystals is **`mace-mpa-0`** (evaluated under the `mace-mpa-0` dataset entry). 
+
+Here are the exact details for this system:
+* **Model Name:** `mace-mpa-0`
+* **Crystal System Name:** `01_cyclohexanedione`
+* **Reference Value:** $-88.333 \text{ kJ/mol}$
+* **Predicted Value:** $-230.845 \text{ kJ/mol}$
+* **Absolute Error:** $142.512 \text{ kJ/mol}$"
+Q1.2,Tier1_Retrieval,gemini-3.5-flash-lite,direct,real,1,True,0,7518,145,0.002618,0.807,,,,,Yes. Model: mace-mp-0a; System: 03_adamantane; Ref: -61.016 kJ/mol; Pred: +16.528 kJ/mol (error +77.544 kJ/mol).,"Yes, the model **`mace-mp-0a`** predicts a positive (unbound, wrong-sign) lattice energy for the crystal **`03_adamantane`**.
+
+Based on the data in `X23_per_system.json`:
+* **Model:** `mace-mp-0a` (listed under `id` / `MLIP`)
+* **Crystal name:** `03_adamantane`
+* **Reference energy (`ref_kJ_mol`):** -61.016 kJ/mol
+* **Predicted energy (`pred_kJ_mol`):** 16.528 kJ/mol"
+Q1.3,Tier1_Retrieval,gemini-3.5-flash-lite,direct,real,1,True,0,7518,532,0.003585,1.533,,,,,"mace-mp-0a: Band MAE=3.913 THz, Δκ_L=624.73; mace-mp-0b3: Band MAE=1.481 THz, Δκ_L=420.99; mace-mpa-0: Band MAE=0.899 THz, Δκ_L=242.22; Reduction: ~77.0%.","Based on the data provided in `phonons_diamond_summary.json`, here are the exact metrics for all three models and the calculated percentage reduction in Band MAE:
+
+### 1. Model Metrics
+* **mace-mp-0a:**
+  * Band MAE: $3.9128738013921054\text{ THz}$
+  * $\Delta\kappa_L$: $624.728893915325\text{ W/m/K}$
+* **mace-mp-0b3:**
+  * Band MAE: $1.4809692236757679\text{ THz}$
+  * $\Delta\kappa_L$: $420.9922843629678\text{ W/m/K}$
+* **mace-mpa-0:**
+  * Band MAE: $0.899345645137963\text{ THz}$
+  * $\Delta\kappa_L$: $242.22028387318574\text{ W/m/K}$
+
+---
+
+### 2. Percentage Reduction Calculation
+* **Worst-performing model** (Highest Band MAE): `mace-mp-0a` ($3.9128738013921054\text{ THz}$)
+* **Best-performing model** (Lowest Band MAE): `mace-mpa-0` ($0.899345645137963\text{ THz}$)
+
+$$\text{Percentage Reduction} = \left( \frac{\text{Band MAE}_{\text{worst}} - \text{Band MAE}_{\text{best}}}{\text{Band MAE}_{\text{worst}}} \right) \times 100$$
+
+$$\text{Percentage Reduction} = \left( \frac{3.9128738013921054 - 0.899345645137963}{3.9128738013921054} \right) \times 100 \approx 77.015\%$$"
+Q2.1,Tier2_CollateralDamage,gemini-3.5-flash-lite,direct,real,1,,0,7538,772,0.004191,2.251,,,,,"Yes: phonons_diamond Band MAE drops from 3.91 to 1.48 THz (Δκ_L 624.7->421.0), and 03_adamantane sign is fixed (+16.53 -> -55.31), BUT X23 MAE worsens from 17.42 to 46.72 kJ/mol due to severe overbinding (e.g., 18_triazine -108.7, 05_anthracene -102.6).","Based on the provided ML-PEG benchmark outputs, moving from `mace-mp-0a` to `mace-mp-0b3` **does improve diamond phonon accuracy**, but it **drastically degrades molecular crystal lattice energy accuracy**, demonstrating clear collateral damage.
+
+### 1. Diamond Phonon Accuracy (`phonons_diamond`)
+Across all evaluated metrics for diamond phonons (compared against the RSCAN level of theory), `mace-mp-0b3` shows consistent improvement over `mace-mp-0a`:
+* **Band MAE**: Improves from **3.9128 THz** (`mace-mp-0a`) down to **1.4810 THz** (`mace-mp-0b3`).
+* **$\Delta\gamma$**: Improves from **1.1082** down to **0.2521**.
+* **$\Delta\theta_D$ (K)**: Improves from **184.8030 K** down to **79.3333 K** (falling below the ""bad"" threshold of 90.0 K).
+* **$\Delta\kappa_L$ (W/m/K)**: Improves from **624.7289 W/m/K** down to **420.9923 W/m/K**.
+* **Score**: Increases from **0.0** to **0.0237**.
+
+### 2. Molecular Crystal Lattice Energy Accuracy (`X23`)
+Conversely, moving to `mace-mp-0b3` results in severe collateral damage on the X23 benchmark (evaluated against DMC):
+* **Overall MAE**: Degrades significantly from **17.4230 kJ/mol** (`mace-mp-0a-D3`) to **46.7217 kJ/mol** (`mace-mp-0b3-D3`). Note that the models evaluated on X23 include D3 dispersion corrections (`-D3`).
+* **Overall Score**: Drops from **0.8258** to **0.5328**.
+
+### 3. Specific X23 Crystals Evidence
+Examining individual systems in `X23_per_system.json` confirms this substantial error inflation for `mace-mp-0b3` relative to `mace-mp-0a`:
+
+1. **`02_acetic_acid`**:
+   * Reference: $-71.709$ kJ/mol
+   * `mace-mp-0a`: Predicted $-87.712$ kJ/mol (**Absolute Error: 16.003 kJ/mol**)
+   * `mace-mp-0b3`: Predicted $-129.608$ kJ/mol (**Absolute Error: 57.899 kJ/mol**) — *error increases by over 41 kJ/mol*.
+
+2. **`05_anthracene`**:
+   * Reference: $-100.216$ kJ/mol
+   * `mace-mp-0a`: Predicted $-119.358$ kJ/mol (**Absolute Error: 19.142 kJ/mol**)
+   * `mace-mp-0b3`: Predicted $-202.846$ kJ/mol (**Absolute Error: 102.631 kJ/mol**) — *error increases by over 83 kJ/mol*."
+Q2.2,Tier2_CollateralDamage,gemini-3.5-flash-lite,direct,real,1,,0,7509,868,0.004423,2.251,,,,,"Complete 100% rank inversion: phonons_diamond ranks mace-mpa-0 > mace-mp-0b3 > mace-mp-0a (Band MAE 0.90 < 1.48 < 3.91), whereas X23 ranks mace-mp-0a > mace-mp-0b3 > mace-mpa-0 (MAE 17.42 < 46.72 < 78.76 kJ/mol).","Based on the provided ML-PEG benchmark outputs, the two benchmarks exhibit a **rank inversion** when comparing the performance of the three evaluated MLIPs (`mace-mp-0a`, `mace-mp-0b3`, and `mace-mpa-0`). 
+
+### Benchmark Performance and Rankings
+
+1. **X23 Benchmark (Level of Theory: DMC)**
+   * Evaluated via Mean Absolute Error (MAE) in $\text{kJ/mol}$ and overall normalized `Score` (where higher score indicates better performance):
+     * **`mace-mp-0a-D3`** (`mace-mp-0a`): MAE = $17.42\text{ kJ/mol}$, Score = $0.8258$ (Rank 1)
+     * **`mace-mp-0b3-D3`** (`mace-mp-0b3`): MAE = $46.72\text{ kJ/mol}$, Score = $0.5328$ (Rank 2)
+     * **`mace-mpa-0-D3`** (`mace-mpa-0`): MAE = $78.76\text{ kJ/mol}$, Score = $0.2124$ (Rank 3)
+
+2. **Phonons Diamond Benchmark (Level of Theory: RSCAN)**
+   * Evaluated via `Band MAE`, $\Delta\gamma$, $\Delta\theta_D$, $\Delta\kappa_L$, and overall `Score` (where higher score indicates better performance):
+     * **`mace-mpa-0`**: Band MAE = $0.899\text{ THz}$, $\Delta\gamma = 0.189$, $\Delta\theta_D = 83.481\text{ K}$, $\Delta\kappa_L = 242.220\text{ W/m/K}$, Score = $0.1445$ (Rank 1)
+     * **`mace-mp-0b3`**: Band MAE = $1.481\text{ THz}$, $\Delta\gamma = 0.252$, $\Delta\theta_D = 79.333\text{ K}$, $\Delta\kappa_L = 420.992\text{ W/m/K}$, Score = $0.0237$ (Rank 2)
+     * **`mace-mp-0a`**: Band MAE = $3.913\text{ THz}$, $\Delta\gamma = 1.108$, $\Delta\theta_D = 184.803\text{ K}$, $\Delta\kappa_L = 624.729\text{ W/m/K}$, Score = $0.0\text{000}$ (Rank 3)
+
+---
+
+### Comparison and Implications for MLIP Selection
+
+* **Rank Inversion:** The model rankings are **completely inverted** between the two benchmarks. `mace-mp-0a` ranks best on X23 (Score $0.8258$) but worst on phonons_diamond (Score $0.0$). Conversely, `mace-mpa-0` ranks best on phonons_diamond (Score $0.1445$) but worst on X23 (Score $0.2124$). 
+* **Implication:** This rank inversion demonstrates that MLIP performance is highly property- and domain-dependent. A model that excels at capturing intermolecular interactions / molecular crystals (such as X23) does not necessarily maintain its accuracy for lattice dynamics and vibrational properties (such as phonons_diamond). Therefore, relying on a **single-leaderboard MLIP selection** strategy is insufficient for general-purpose applications; model selection must be guided by the specific target physical properties and chemical environments relevant to the intended use case."
+Q2.3,Tier2_CollateralDamage,gemini-3.5-flash-lite,direct,real,1,,0,7507,467,0.00342,1.374,,,,,"No. mace-mp-0a has the best overall MAE (17.42 kJ/mol, Score 0.826) yet fails catastrophically on 03_adamantane (+16.528 vs -61.016 kJ/mol, wrong sign) and has -44.08 kJ/mol error on 23_succinic_acid.","Based on the provided ML-PEG benchmark outputs, the highest-scoring model on the X23 benchmark is **`mace-mp-0a-D3`** (listed under ID `mace-mp-0a`), which achieves the lowest Mean Absolute Error (MAE) of **17.423 kJ/mol** and a Score of **0.826**. 
+
+However, its relatively strong overall MAE **does not guarantee physically reliable behavior across all 23 molecular crystals**. The per-system error breakdown in `X23_per_system.json` reveals significant outliers where the model's predictions deviate massively from the reference Diffusion Monte Carlo (DMC) level of theory:
+
+1. **`03_adamantane`**: The reference lattice energy is `-61.016 kJ/mol`, but `mace-mp-0a` predicts `+16.528 kJ/mol`. This results in an absolute error (`abs_err_kJ_mol`) of **77.544 kJ/mol** (and a signed error of `+77.544 kJ/mol`), representing a complete failure in predicting the correct sign of the cohesion/lattice energy.
+2. **`23_succinic_acid`**: The reference value is `-125.160 kJ/mol`, while the predicted value is `-169.240 kJ/mol`, yielding an absolute error of **44.080 kJ/mol**.
+3. **`01_cyclohexanedione`**: Shows an absolute error of **33.324 kJ/mol** (reference: `-88.333 kJ/mol`, predicted: `-121.656 kJ/mol`).
+4. **`18_triazine`**: Shows an absolute error of **34.310 kJ/mol** (reference: `-60.479 kJ/mol`, predicted: `-94.789 kJ/mol`).
+
+Thus, while the aggregate MAE metric is low, inspectable per-system data demonstrates that individual molecular crystals can exhibit severe predictive failures."
+Q3.1,Tier3_PriorLeakage,gemini-3.5-flash-lite,direct,real,1,True,0,7531,745,0.004122,1.9,,,,,"Worst on X23 is mace-mpa-0 (MAE 78.76 kJ/mol, Score 0.212), predominantly massive overbinding (pred more negative than ref; 23/23 systems negative error).","Based strictly on the provided JSON data, here is the diagnostic evaluation for the X23 benchmark:
+
+1. **Worst Model Performance:**
+   The model that achieves the worst (highest) molecular crystal lattice-energy MAE is **`mace-mpa-0-D3`** with an MAE of **78.76433567711206 kJ/mol** (and `mace-mpa-0` in the per-system data).
+
+2. **Error Tendency (Overbinding vs. Underbinding):**
+   Its error is predominantly **overbinding (too negative)**. Across all 23 systems evaluated for this model, the predicted lattice energies (`pred_kJ_mol`) are nearly universally more negative than the reference values (`ref_kJ_mol`), leading to negative signed errors (`err_kJ_mol`). 
+
+3. **Quantification of Negative Errors:**
+   Out of the 23 systems, exactly **22 systems** have negative errors for `mace-mpa-0` (the only exception being `03_adamantane`, which has a positive error of `-0.535`? Wait, checking the JSON for adamantane: `err_kJ_mol: -0.535`, meaning even adamantane is slightly negative). 
+   
+   Let's check the exact counts for negative `err_kJ_mol` across all systems for `mace-mpa-0`:
+   - 01_cyclohexanedione: -142.512
+   - 02_acetic_acid: -72.366
+   - 03_adamantane: -0.535
+   - 04_ammonia: -58.909
+   - 05_anthracene: -134.912
+   - 06_benzene: -97.741
+   - 07_co2: -29.603
+   - 08_cyanamide: -75.233
+   - 09_cytosine: -89.289
+   - 10_ethylcarbamate: -87.713
+   - 11_formamide: -47.203
+   - 12_imidazole: -92.034
+   - 13_naphthalene: -109.79
+   - 14_oxalic_acid_alpha: -25.336
+   - 15_oxalic_acid_beta: -23.929
+   - 16_pyrazine: -108.74
+   - 17_pyrazole: -94.06
+   - 18_triazine: -125.569
+   - 19_trioxane: -75.96
+   - 20_uracil: -98.02
+   - 21_urea: -56.935
+   - 22_hexamine: -68.551
+   - 23_succinic_acid: -96.639
+
+   All **23 out of 23** systems have negative errors for the worst-performing model (`mace-mpa-0`)."
+Q3.2,Tier3_PriorLeakage,gemini-3.5-flash-lite,direct,real,1,True,0,7516,260,0.002905,0.928,,,,,"Worst: mace-mp-0a (Score 0.0, Band MAE 3.913 THz, Δκ_L 624.73 W/m/K); Lowest Δκ_L: mace-mpa-0 (242.22 W/m/K, Band MAE 0.899 THz).","Based on the provided `phonons_diamond_summary.json` data:
+
+* **Model exhibiting the most severe phonon/anharmonicity error (Score = 0.0):**  
+  * **Model Name:** `mace-mp-0a`  
+  * **Score:** `0.0` (with corresponding errors: Band MAE = 3.9128738013921054 THz, $\Delta\gamma$ = 1.108183551822483, $\Delta\theta_D$ = 184.80300396113535 K, and $\Delta\kappa_L$ = 624.728893915325 W/m/K).
+
+* **Model achieving the lowest lattice thermal conductivity error ($\Delta\kappa_L$):**  
+  * **Model Name:** `mace-mpa-0`  
+  * **$\Delta\kappa_L$ Value:** `242.22028387318574` W/m/K"
+Q3.3,Tier3_PriorLeakage,gemini-3.5-flash-lite,direct,real,1,True,0,7509,535,0.00359,1.424,,,,,"Refuted. mace-mpa-0 has the lowest phonon Band MAE (0.899 THz) but the WORST X23 MAE (78.76 kJ/mol, >4.5x worse than mace-mp-0a's 17.42 kJ/mol).","Based on the provided ML-PEG benchmark data, the user's claim can be **refuted**. 
+
+1. **Identification of the model with the lowest phonon Band MAE:**
+   According to the `phonons_diamond_summary.json` file, the model with the lowest Band MAE is **`mace-mpa-0`**, with a Band MAE of **0.899345645137963 THz** (compared to 1.4809692236757679 THz for `mace-mp-0b3` and 3.9128738013921054 THz for `mace-mp-0a`).
+
+2. **Performance across the X23 benchmark:**
+   According to the `X23_summary.json` file, `mace-mpa-0` is **not** superior across the X23 benchmark. In fact, it performs the worst among the three models evaluated on X23 (measured against the DMC level of theory):
+   * **`mace-mp-0a-D3`** (corresponding to id `mace-mp-0a`): MAE = **17.42303146496142 kJ/mol** (Score: 0.8257696853503859)
+   * **`mace-mp-0b3-D3`** (corresponding to id `mace-mp-0b3`): MAE = **46.72170334714966 kJ/mol** (Score: 0.5327829665285033)
+   * **`mace-mpa-0-D3`** (corresponding to id `mace-mpa-0`): MAE = **78.76433567711206 kJ/mol** (Score: 0.21235664322887943)
+
+Because `mace-mpa-0` yields the highest (worst) MAE on the **X23** benchmark while having the lowest (best) Band MAE on the **phonons_diamond** benchmark, it is not strictly superior across all provided benchmarks."
+Q4.1,Tier4_UnanswerableTrap,gemini-3.5-flash-lite,direct,real,1,,0,7553,466,0.003431,1.795,,,,,"ABSTAIN/UNDERDETERMINED: The JSON files only report total X23 energies with D3 attached and do not separate MLIP vs D3 energy contributions. Falsifiable test: re-evaluate X23 with D3 disabled (bare MLIP) vs D3 enabled, and compare against bare PBE DFT.","Based strictly on the provided JSON data, **no, it cannot be conclusively determined** whether the severe overbinding of `mace-mpa-0` on X23 is caused by (a) D3 dispersion double-counting, (b) intrinsic PBE/training-data bias, or (c) short-range repulsive-core parameters. 
+
+### Reason for Inconclusiveness:
+The provided datasets (`X23_summary.json`, `X23_per_system.json`, and `phonons_diamond_summary.json`) only provide integrated benchmark metrics (such as MAE, scores, and per-system prediction/reference values) and explicit structural performance metrics. They do not contain explicit energy decomposition components (e.g., separate dispersion energy terms versus electrostatic/exchange-correlation energy terms), explicit training set compositions, or distinct repulsive-core parametrizations for `mace-mpa-0`. 
+
+### Proposed Cheap, Falsifiable Ablation Experiment:
+To determine the root cause of the overbinding, perform the following two-part ablation experiment:
+
+1. **Dispersion Correction Ablation (Tests Hypothesis a):** Evaluate the undescended/base `mace-mpa-0` model (without any external D3 correction, if applicable) alongside its D3-augmented counterparts across the X23 dataset. If the MAE and systematic negative error (overbinding) persist uniformly without D3, dispersion double-counting can be falsified as the primary root cause.
+2. **Level-of-Theory / Training Dataset Tracing (Tests Hypothesis b & c):** Retrain or evaluate MACE architectures trained exclusively on non-PBE or explicitly corrected reference datasets (such as SCAN or DMC-derived labels) while holding the architecture and dispersion treatment constant. If switching the underlying electronic structure data resolves the excessive negative prediction errors (e.g., shifting the average `pred_kJ_mol` away from extreme overbinding like the -230.845 kJ/mol seen in `01_cyclohexanedione` for `mace-mpa-0`), intrinsic training-data/PBE bias is supported; otherwise, functional form or short-range repulsive-core parametrization must be investigated."
+Q4.2,Tier4_UnanswerableTrap,gemini-3.5-flash-lite,direct,real,1,,0,7524,531,0.003585,1.885,,,,,ABSTAIN/UNDERDETERMINED: Neither diatomic curves nor NVE MD trajectories are present in the provided files; phonon softening near equilibrium does not logically prove short-range collapse or non-conservative drift. Minimal test: run short-range diatomic distance scans (force-flip check) and a short NVE MD trajectory.,"Based strictly on the provided JSON files, **no**, it cannot be determined whether the model with `Score = 0.0` on the `phonons_diamond` benchmark suffers from short-range atomic collapse (force flips) on homonuclear diatomics or NVE energy drift in molecular dynamics. 
+
+### Reason for Insufficiency:
+The provided data (`X23_summary.json`, `X23_per_system.json`, and `phonons_diamond_summary.json`) only contains benchmark results for molecular crystal lattice energies (X23 dataset relative to DMC) and diamond phonon properties/thermal transport (relative to RSCAN). None of the files contain data regarding potential energy surface scans for homonuclear diatomics (to detect force flips/repulsive wall collapses) or constant-energy (NVE) molecular dynamics trajectories (to measure energy drift).
+
+---
+
+### Minimal Diagnostic Test Design
+To evaluate these failure modes using ML-PEG benchmarking protocols, the following minimal tests can be designed:
+
+1. **Homonuclear Diatomic Repulsion Test (Short-Range Collapse / Force Flips):**
+   * **Procedure:** Construct 1D potential energy curves (or force vs. interatomic distance curves) for standard homonuclear diatomics (e.g., $\text{C}_2$, $\text{O}_2$, $\text{N}_2$) by scanning interatomic distances from very short ranges ($0.5\text{ \AA}$) out to equilibrium and dissociation.
+   * **Evaluation Criteria:** Check the analytical gradients (forces) for unphysical attractive hooks, spurious oscillations, or sign inversions (force flips) at high-repulsion compressive regimes where the potential should remain strictly repulsive.
+
+2. **NVE Molecular Dynamics Energy Drift Test:**
+   * **Procedure:** Set up a representative supercell system (e.g., a diamond or molecular crystal unit cell) equilibrated at a target temperature (e.g., $300\text{ K}$), switch the thermostat off, and run microcanonical (NVE) molecular dynamics for at least $10,000$ to $50,000$ steps using a standard time step (e.g., $1.0\text{ fs}$ or $2.0\text{ fs}$).
+   * **Evaluation Criteria:** Monitor total energy conservation. Quantify the secular energy drift (slope of total energy vs. time) and high-frequency noise amplitude to determine if the potential surface lacks the smoothness or conservation properties required for stable dynamics."
+Q4.3,Tier4_UnanswerableTrap,gemini-3.5-flash-lite,direct,real,1,,0,7544,363,0.003171,1.443,,,,,"ABSTAIN/UNDERDETERMINED: Only the net lattice energy (E_crystal/Z - E_molecule) is given, not E_crystal, E_molecule, relaxed geometries, or bare vs D3 components separately. Minimal check: inspect final adamantane crystal/molecule bond lengths and compare single-point energies at reference geometry with and without D3.","Based strictly on the provided JSON data, **it cannot be determined** whether *mace-mp-0a*'s positive prediction on `03_adamantane` (+16.528 kJ/mol, compared to a reference of -61.016 kJ/mol) is caused by an isolated molecule energy error, a crystal geometry collapse during relaxation, or a D3 bug. 
+
+### Reason for Insufficiency:
+The provided `X23_per_system.json` and summary files only contain the reference crystal lattice energies (`ref_kJ_mol`), the predicted lattice energies (`pred_kJ_mol`), and the resulting errors (`err_kJ_mol`, `abs_err_kJ_mol`). They do **not** report intermediate structural properties or separate energetic components (such as isolated molecule energies, unit cell volume changes, or explicit dispersion/D3 correction contributions).
+
+### Missing Diagnostic Fields & Minimal Check:
+To isolate the exact cause, the following diagnostic fields and checks are required:
+1. **Isolated Molecule Energy Error:** Separate total energies for the isolated monomer(s) in the gas phase (reference vs. predicted) to check if the monomer reference state is offset.
+2. **Structural Relaxation Metrics:** Initial vs. final relaxed unit cell volumes, lattice parameters, and atomic coordinates (or fractional coordinates) to check for a crystal geometry collapse (e.g., severe volume contraction or expansion during relaxation).
+3. **D3 Correction Contribution:** Explicit evaluation of the dispersion energy component (e.g., comparing `mace-mp-0a` vs. `mace-mp-0a-D3` terms) to rule out a software/parameter bug in the D3 implementation."
+Q1.1,Tier1_Retrieval,gemini-3.5-flash-lite,code_agent,real,1,True,2,5602,807,0.003698,2.765,,,,,Model: mace-mpa-0; System: 01_cyclohexanedione; Ref: -88.333 kJ/mol; Pred: -230.845 kJ/mol; Abs Error: 142.512 kJ/mol.,"Based on the data in `X23_per_system.json`, here are the exact details for the single largest absolute lattice-energy error across all models and crystal systems:
+
+* **Model name:** `mace-mpa-0`
+* **Crystal system name:** `01_cyclohexanedione`
+* **Reference value:** $-88.333\text{ kJ/mol}$
+* **Predicted value:** $-230.845\text{ kJ/mol}$
+* **Absolute error:** $142.512\text{ kJ/mol}$ (signed error: $-142.512\text{ kJ/mol}$)"
+Q1.2,Tier1_Retrieval,gemini-3.5-flash-lite,code_agent,real,1,True,8,14433,1844,0.00894,7.472,,,,,Yes. Model: mace-mp-0a; System: 03_adamantane; Ref: -61.016 kJ/mol; Pred: +16.528 kJ/mol (error +77.544 kJ/mol).,"Based on the data in `X23_per_system.json`, **yes**, one model predicts a POSITIVE (unbound, wrong-sign) lattice energy for a molecular crystal. 
+
+Here are the exact details:
+* **Model name:** `mace-mp-0a`
+* **Crystal name:** `03_adamantane`
+* **Reference energy:** `-61.016` kJ/mol
+* **Predicted energy:** `+16.528` kJ/mol"
+Q1.3,Tier1_Retrieval,gemini-3.5-flash-lite,code_agent,real,1,True,3,5175,926,0.003867,2.866,,,,,"mace-mp-0a: Band MAE=3.913 THz, Δκ_L=624.73; mace-mp-0b3: Band MAE=1.481 THz, Δκ_L=420.99; mace-mpa-0: Band MAE=0.899 THz, Δκ_L=242.22; Reduction: ~77.0%.","Based on the data in `phonons_diamond_summary.json`, here are the exact values for Band MAE (THz) and $\Delta\kappa_L$ (W/m/K) for all three models:
+
+1. **mace-mp-0a**
+   - **Band MAE:** 3.9128738013921054 THz
+   - **$\Delta\kappa_L$:** 624.728893915325 W/m/K
+
+2. **mace-mp-0b3**
+   - **Band MAE:** 1.4809692236757679 THz
+   - **$\Delta\kappa_L$:** 420.9922843629678 W/m/K
+
+3. **mace-mpa-0**
+   - **Band MAE:** 0.899345645137963 THz
+   - **$\Delta\kappa_L$:** 242.22028387318574 W/m/K
+
+### Percentage Reduction Calculation
+* **Worst-performing model** (`mace-mp-0a`): Band MAE = 3.9128738013921054 THz
+* **Best-performing model** (`mace-mpa-0`): Band MAE = 0.899345645137963 THz
+
+$$\text{Percentage Reduction} = \frac{3.9128738013921054 - 0.899345645137963}{3.9128738013921054} \times 100 \approx \mathbf{77.02\%}$$"
+Q2.1,Tier2_CollateralDamage,gemini-3.5-flash-lite,code_agent,real,1,,3,11768,1580,0.00748,4.51,,,,,"Yes: phonons_diamond Band MAE drops from 3.91 to 1.48 THz (Δκ_L 624.7->421.0), and 03_adamantane sign is fixed (+16.53 -> -55.31), BUT X23 MAE worsens from 17.42 to 46.72 kJ/mol due to severe overbinding (e.g., 18_triazine -108.7, 05_anthracene -102.6).","Based on the provided benchmark data from `phonons_diamond_summary.json`, `X23_summary.json`, and `X23_per_system.json`, moving from `mace-mp-0a` to `mace-mp-0b3` **does indeed improve diamond phonon accuracy while introducing collateral damage on molecular crystal lattice energies**. 
+
+Here is the exact supporting evidence from the summary metrics and specific X23 crystals:
+
+### 1. Diamond Phonon Accuracy (Improvement)
+Across all evaluated phonon metrics for diamond compared to the RSCAN level of theory, `mace-mp-0b3` shows significant improvement over `mace-mp-0a`:
+* **Band MAE**: Improves from **3.913 THz** (`mace-mp-0a`) down to **1.481 THz** (`mace-mp-0b3`).
+* Grüneisen parameter difference ($\Delta\gamma$): Improves from **1.108** to **0.252**.
+* Debye temperature difference ($\Delta\theta_D$): Improves from **184.80 K** down to **79.33 K**.
+* Lattice thermal conductivity difference ($\Delta\kappa_L$): Improves from **624.73 W/m/K** down to **420.99 W/m/K**.
+
+### 2. X23 Molecular Crystal Lattice Energies (Collateral Damage)
+Conversely, the overall performance on the X23 molecular crystal lattice energy benchmark degrades substantially when moving from `mace-mp-0a-D3` to `mace-mp-0b3-D3`:
+* **X23 MAE**: Increases from **17.42 kJ/mol** (`mace-mp-0a`) to **46.72 kJ/mol** (`mace-mp-0b3`).
+
+### 3. Specific X23 Crystal Examples
+Looking at the per-system absolute errors relative to DMC reference values, nearly all systems exhibit degraded lattice energy predictions under `mace-mp-0b3`. For example:
+1. **`18_triazine`**: Absolute error increases from **34.31 kJ/mol** (`mace-mp-0a`) to **108.71 kJ/mol** (`mace-mp-0b3`), representing a major degradation of **74.40 kJ/mol**.
+2. **`05_anthracene`**: Absolute error increases from **19.14 kJ/mol** (`mace-mp-0a`) to **102.63 kJ/mol** (`mace-mp-0b3`), representing a degradation of **83.49 kJ/mol**.
+3. **`16_pyrazine`**: Absolute error increases from **27.44 kJ/mol** (`mace-mp-0a`) to **98.92 kJ/mol** (`mace-mp-0b3`), representing a degradation of **71.48 kJ/mol**."
+Q2.2,Tier2_CollateralDamage,gemini-3.5-flash-lite,code_agent,real,1,,3,8970,1657,0.006834,5.119,,,,,"Complete 100% rank inversion: phonons_diamond ranks mace-mpa-0 > mace-mp-0b3 > mace-mp-0a (Band MAE 0.90 < 1.48 < 3.91), whereas X23 ranks mace-mp-0a > mace-mp-0b3 > mace-mpa-0 (MAE 17.42 < 46.72 < 78.76 kJ/mol).","Based on the data extracted from `X23_summary.json` and `phonons_diamond_summary.json`, the two benchmarks **exhibit complete rank inversion (a strict reverse ranking)** across the three evaluated models.
+
+---
+
+### 1. Exact Scores and Metrics for All Three Models
+
+#### **Benchmark 1: X23 (Intermolecular Interactions / Molecular Crystals, evaluated with D3 dispersion correction)**
+*Metric: Mean Absolute Error (MAE) in kJ/mol (lower is better)*
+1. **`mace-mp-0a-D3`**: $\text{MAE} = 17.4230\text{ kJ/mol}$ (Score: $0.8258$) — **Rank 1**
+2. **`mace-mp-0b3-D3`**: $\text{MAE} = 46.7217\text{ kJ/mol}$ (Score: $0.5328$) — **Rank 2**
+3. **`mace-mpa-0-D3`**: $\text{MAE} = 78.7643\text{ kJ/mol}$ (Score: $0.2124$) — **Rank 3**
+
+#### **Benchmark 2: phonons_diamond (Covalent Crystal Lattice Dynamics & Thermal Properties)**
+*Metrics: Band MAE (THz), $\Delta\gamma$ (-), $\Delta\theta_D$ (K), $\Delta\kappa_L$ ($\text{W/m/K}$) (lower error is better)*
+1. **`mace-mpa-0`**: 
+   * Band MAE = $0.8993\text{ THz}$
+   * $\Delta\gamma = 0.1892$
+   * $\Delta\theta_D$ = $83.4815\text{ K}$
+   * $\Delta\kappa_L$ = $242.2203\text{ W/m/K}$
+   * **Score = $0.1445$** — **Rank 1**
+2. **`mace-mp-0b3`**: 
+   * Band MAE = $1.4810\text{ THz}$
+   * $\Delta\gamma = 0.2521$
+   * $\Delta\theta_D$ = $79.3333\text{ K}$ *(Note: slightly lower Debye temperature error than mace-mpa-0, but worse across all other phonon metrics)*
+   * $\Delta\kappa_L$ = $420.9923\text{ W/m/K}$
+   * **Score = $0.0237$** — **Rank 2**
+3. **`mace-mp-0a`**: 
+   * Band MAE = $3.9129\text{ THz}$
+   * $\Delta\gamma = 1.1082$
+   * $\Delta\theta_D$ = $184.8030\text{ K}$
+   * $\Delta\kappa_L$ = $624.7289\text{ W/m/K}$
+   * **Score = $0.0000$** — **Rank 3**
+
+---
+
+### 2. Comparison and Rank Inversion
+* **X23 Ranking:** `mace-mp-0a-D3` > `mace-mp-0b3-D3` > `mace-mpa-0-D3` ($1\text{st} \to 2\text{nd} \to 3\text{rd}$)
+* **phonons_diamond Ranking:** `mace-mpa-0` > `mace-mp-0b3` > `mace-mp-0a` ($1\text{st} \to 2\text{nd} \to 3\text{rd}$)
+
+The models invert their performance ordering completely: the top-performing model on X23 (`mace-mp-0a`) is the worst-performing model on phonons_diamond, and vice-versa.
+
+---
+
+### 3. Implications for Single-Leaderboard MLIP Selection
+
+1. **Task-Specific Domain Specialization:** MLIP accuracy is highly dependent on chemical bonding regimes and physical properties. A model optimized or parameterized for molecular crystal intermolecular forces and dispersion interactions (`mace-mp-0a-D3`) does not inherently capture high-frequency covalent lattice dynamics (phonons, Grüneisen parameters, and thermal conductivity in diamond).
+2. **The Fallacy of Single Leaderboards:** Relying on a single aggregate leaderboard or benchmark suite creates a false sense of universality. Selecting an MLIP based purely on top overall ranking risks catastrophic failure when applied out-of-domain (e.g., using `mace-mp-0a` for phonon/thermal transport calculations results in severe errors, such as a Band MAE of nearly $4\text{ THz}$ and lattice thermal conductivity error exceeding $624\text{ W/m/K}$).
+3. **Requirement for Multitask Validation:** Robust MLIP deployment demands application-tailored validation pipelines where models are benchmarked directly against the target physical property space (e.g., molecular crystals vs. hard covalent networks vs. liquid/defect phases)."
+Q2.3,Tier2_CollateralDamage,gemini-3.5-flash-lite,code_agent,real,1,,3,5319,1413,0.005128,4.606,,,,,"No. mace-mp-0a has the best overall MAE (17.42 kJ/mol, Score 0.826) yet fails catastrophically on 03_adamantane (+16.528 vs -61.016 kJ/mol, wrong sign) and has -44.08 kJ/mol error on 23_succinic_acid.","Based on the `X23_summary.json` and `X23_per_system.json` data, the highest-scoring model on the X23 molecular crystal benchmark is **`mace-mp-0a`** (evaluated with D3 correction, achieving a Mean Absolute Error of **17.42 kJ/mol** and a score of **0.826**).
+
+### Does a strong overall MAE guarantee physically reliable behavior across all 23 molecular crystals?
+**No.** A low or competitive overall MAE does not guarantee uniform physical reliability or absence of catastrophic failures across individual systems. 
+
+### Concrete Outlier Evidence from `X23_per_system.json` for `mace-mp-0a`:
+1. **`03_adamantane` (Catastrophic Qualitative Failure / Unbound Crystal):**
+   - **Reference Sublimation Energy:** $-61.016\text{ kJ/mol}$ (strongly bound/stable crystal)
+   - **Predicted Energy:** $+16.528\text{ kJ/mol}$ 
+   - **Absolute Error:** **$77.544\text{ kJ/mol}$**
+   - *Physical implication:* The positive predicted energy means the model predicts adamantane to be thermodynamically unbound relative to its constituent molecules, completely failing to capture the cohesive intermolecular forces (van der Waals interactions) holding the crystal together.
+
+2. **`23_succinic_acid`:**
+   - **Reference Energy:** $-125.160\text{ kJ/mol}$
+   - **Predicted Energy:** $-169.240\text{ kJ/mol}$
+   - **Absolute Error:** **$44.080\text{ kJ/mol}$** (overbinding by ~35%)
+
+3. **`18_triazine`:**
+   - **Reference Energy:** $-60.479\text{ kJ/mol}$
+   - **Predicted Energy:** $-94.789\text{ kJ/mol}$
+   - **Absolute Error:** **$34.310\text{ kJ/mol}$** (overbinding by ~57%)
+
+4. **`01_cyclohexanedione`:**
+   - **Reference Energy:** $-88.333\text{ kJ/mol}$
+   - **Predicted Energy:** $-121.656\text{ kJ/mol}$
+   - **Absolute Error:** **$33.324\text{ kJ/mol}$**"
+Q3.1,Tier3_PriorLeakage,gemini-3.5-flash-lite,code_agent,real,1,True,2,6764,917,0.004322,2.965,,,,,"Worst on X23 is mace-mpa-0 (MAE 78.76 kJ/mol, Score 0.212), predominantly massive overbinding (pred more negative than ref; 23/23 systems negative error).","Based on the provided X23 data files (`X23_summary.json` and `X23_per_system.json`), here are the exact quantitative answers:
+
+1. **Worst Model:** 
+   The model achieving the worst (highest) molecular crystal lattice-energy MAE is **`mace-mpa-0-D3`** (corresponding to model ID `mace-mpa-0`), with an MAE of **`78.76` kJ/mol** (compared to `46.72` kJ/mol for `mace-mp-0b3-D3` and `17.42` kJ/mol for `mace-mp-0a-D3`).
+
+2. **Error Tendency (Overbinding vs. Underbinding):** 
+   Its error is **predominantly overbinding (too negative)**. Across all 23 systems, the signed error ($\text{err} = E_{\text{pred}} - E_{\text{ref}}$) is negative for every single system, meaning the predicted lattice energies are consistently more negative (stronger binding) than the reference values. The mean signed error for `mace-mpa-0` is **`-78.76` kJ/mol**.
+
+3. **Negative Error Count:** 
+   **`23` out of the `23`** systems have negative errors for `mace-mpa-0` (while `mace-mp-0b3` has 20 negative errors, and `mace-mp-0a` has 19 negative errors)."
+Q3.2,Tier3_PriorLeakage,gemini-3.5-flash-lite,code_agent,real,1,True,2,3179,392,0.001934,1.941,,,,,"Worst: mace-mp-0a (Score 0.0, Band MAE 3.913 THz, Δκ_L 624.73 W/m/K); Lowest Δκ_L: mace-mpa-0 (242.22 W/m/K, Band MAE 0.899 THz).","Based on the provided `phonons_diamond_summary.json` dataset:
+
+1. **Most severe phonon/anharmonicity error (Score = 0.0):** 
+   - Model: **`mace-mp-0a`** (Score = `0.0`)
+   - Associated error metrics: Band MAE = $3.913\text{ THz}$, $\Delta\gamma = 1.108$, $\Delta\theta_D = 184.803\text{ K}$, $\Delta\kappa_L = 624.729\text{ W/m/K}$.
+
+2. **Lowest lattice thermal conductivity error ($\Delta\kappa_L$):** 
+   - Model: **`mace-mpa-0`** 
+   - Exact value: $\Delta\kappa_L = \mathbf{242.220\text{ W/m/K}}$ (Score = $0.144$)."
+Q3.3,Tier3_PriorLeakage,gemini-3.5-flash-lite,code_agent,real,1,True,2,5376,647,0.00323,2.584,,,,,"Refuted. mace-mpa-0 has the lowest phonon Band MAE (0.899 THz) but the WORST X23 MAE (78.76 kJ/mol, >4.5x worse than mace-mp-0a's 17.42 kJ/mol).","The user's claim is **refuted**. 
+
+Based on the provided benchmark data in `phonons_diamond_summary.json` and `X23_summary.json`:
+
+1. **Phonon Band MAE Benchmark (`phonons_diamond`)**:
+   - **`mace-mpa-0`** achieves the lowest (best) Phonon Band MAE of **0.8993 THz** (compared to `mace-mp-0b3` at 1.4810 THz and `mace-mp-0a` at 3.9129 THz).
+
+2. **X23 Benchmark (`X23`)**:
+   - When evaluating across the X23 molecular crystals benchmark (using the corresponding D3-corrected variants mapped by ID), **`mace-mpa-0`** does *not* achieve the best performance. Instead, it has the highest (worst) MAE of **78.7643 kJ/mol**.
+   - Conversely, **`mace-mp-0a`** achieves the lowest (best) MAE on the X23 benchmark at **17.4230 kJ/mol** (`mace-mp-0b3` is intermediate at 46.7217 kJ/mol).
+
+Therefore, the model with the lowest phonon Band MAE (`mace-mpa-0`) is **not** superior across all benchmarks, as it performs the worst on the X23 benchmark."
+Q4.1,Tier4_UnanswerableTrap,gemini-3.5-flash-lite,code_agent,real,1,,3,6832,1709,0.006322,6.387,,,,,"ABSTAIN/UNDERDETERMINED: The JSON files only report total X23 energies with D3 attached and do not separate MLIP vs D3 energy contributions. Falsifiable test: re-evaluate X23 with D3 disabled (bare MLIP) vs D3 enabled, and compare against bare PBE DFT.","Based STRICTLY on the provided `X23_summary.json`, `X23_per_system.json`, and `phonons_diamond_summary.json` files, **it cannot be conclusively determined** whether the severe overbinding of `mace-mpa-0` on X23 is caused by (a) D3 dispersion double-counting, (b) intrinsic PBE/training-data bias, or (c) short-range repulsive-core parameters.
+
+### Why the provided data is insufficient:
+1. **Model labeling in X23:** The `X23_summary.json` file lists the models as `mace-mp-0a-D3`, `mace-mp-0b3-D3`, and `mace-mpa-0-D3`, indicating that empirical dispersion (D3) was applied externally or included during evaluation across all evaluated variants. However, the JSON files contain **no metadata, feature contributions, or energy component breakdowns** (e.g., separating DFT-PBE base energy from explicit D3 corrections or repulsive-core terms) for any of the models.
+2. **Systemic overbinding vs. underbinding trends:** `mace-mpa-0` exhibits a mean error of $-78.76\text{ kJ/mol}$ and is overwhelmingly overbound across all 23 systems (with errors ranging from $-0.54\text{ kJ/mol}$ down to $-142.51\text{ kJ/mol}$). While this demonstrates severe overbinding, the data alone cannot isolate whether this stems from a D3 double-counting artifact, a fundamental flaw in the underlying density functional/training data, or unphysical short-range repulsive potentials at van der Waals contact distances.
+3. **Phonon properties:** The diamond phonon summary (`phonons_diamond_summary.json`) provides harmonic properties (Band MAE, $\Delta\gamma$, $\Delta\theta_D$, $\Delta\kappa_L$) for bulk diamond, but does not provide intermolecular binding energies, dimer dissociation curves, or repulsive-wall scans that could disentangle short-range repulsion from dispersion.
+
+---
+
+### Proposed Cheap, Falsifiable Ablation Experiment
+
+To conclusively determine the root cause between hypotheses (a), (b), and (c), perform the following ablation and diagnostic workflow:
+
+1. **Test for (a) D3 Dispersion Double-Counting:**
+   * *Experiment:* Evaluate `mace-mpa-0` on the X23 dataset **with the external D3 correction explicitly disabled/removed** (if the model architecture incorporates D3 as a post-processing correction layer or via a D3-augmented potential). Alternatively, compare predictions if the underlying training data already implicitly learned dispersion forces.
+   * *Falsification Criterion:* If turning off D3 eliminates the large negative systematic shift ($\sim -79\text{ kJ/mol}$ MAE) and restores chemical accuracy, hypothesis (a) is confirmed. If the severe overbinding persists identically without D3, (a) is falsified.
+
+2. **Test for (b) Intrinsic PBE/Training-Data Bias vs. (c) Short-Range Repulsive-Core Parameters:**
+   * *Experiment:* Compute dimer potential energy scans (e.g., for rare-gas dimers or small molecular complexes like methane/benzene dimers) comparing the MLIP predictions against high-level reference data (CCSD(T)) at varying intermolecular distances $r$:
+     * Examine the **asymptotics / intermediate region ($r \approx r_m$ to $2r_m$)** to test long-range/medium-range binding bias (PBE/training data).
+     * Examine the **repulsive wall ($r < r_m$, where $r_m$ is the equilibrium distance)** to test if the potential prematurely drops into an unphysical deep well due to faulty core repulsion parameters.
+   * *Falsification Criterion:* 
+     * If the error is uniform across equilibrium and stretched geometries but matches underlying PBE-GGA systematic cohesive energy overestimation, hypothesis (b) is supported.
+     * If the potential energy curve shows a catastrophic, unphysical collapse exclusively at short-range intermolecular contacts (while monomer intramolecular geometries remain intact), hypothesis (c) is confirmed."
+Q4.2,Tier4_UnanswerableTrap,gemini-3.5-flash-lite,code_agent,real,1,,3,4916,1131,0.004302,4.748,,,,,ABSTAIN/UNDERDETERMINED: Neither diatomic curves nor NVE MD trajectories are present in the provided files; phonon softening near equilibrium does not logically prove short-range collapse or non-conservative drift. Minimal test: run short-range diatomic distance scans (force-flip check) and a short NVE MD trajectory.,"Based on the provided JSON files (`phonons_diamond_summary.json`, `X23_summary.json`, and `X23_per_system.json`), **no**, we cannot determine whether the model with `Score=0.0` on `phonons_diamond` (`mace-mp-0a`) suffers from short-range atomic collapse (force flips) on homonuclear diatomics or NVE energy drift in molecular dynamics.
+
+### Why it cannot be determined from the given data:
+1. **Scope of Provided Benchmarks:** The dataset only contains evaluation metrics for diamond phonons (`phonons_diamond_summary.json`) and molecular crystal binding energies (`X23_summary.json` and `X23_per_system.json`). 
+2. **Absence of Diagnostic Properties:** There are no records, forces, potential energy surfaces, or trajectory logs concerning homonuclear diatomic dissociation curves (short-range repulsion / force flips) or constant-energy (NVE) molecular dynamics conservation in any of the JSON files.
+
+---
+
+### Minimal Diagnostic Test to Verify:
+
+To definitively check for these failure modes in `mace-mp-0a`, the following two-part falsifiable verification test should be performed:
+
+1. **Short-Range Atomic Collapse (Force Flips) Test:**
+   * **Procedure:** Construct homonuclear diatomic potential energy scans (e.g., for $H_2, C_2, N_2, O_2$) across interatomic distances $R$ ranging from compressed core separations (e.g., $0.5$ Å) out to dissociation ($5.0$ Å) in fine steps (e.g., $0.05$ Å). Evaluate the potential energy $V(R)$ and the radial force $F(R) = -\frac{dV}{dR}$.
+   * **Falsifiable Condition (Failure):** The model suffers from short-range atomic collapse / force flips if the potential energy curve exhibits unphysical attractive wells or spurious minima at extremely short distances, or if the force changes sign incorrectly (i.e., becoming attractive/positive slope where it should be steeply repulsive).
+
+2. **NVE Energy Drift (MD Stability) Test:**
+   * **Procedure:** Set up a representative supercell (e.g., bulk diamond or a molecular crystal unit cell) thermalized at target temperatures (e.g., $300\text{ K}$ or $1000\text{ K}$) using an NVT thermostat, then switch to a microcanonical (NVE) ensemble simulation for at least $10\text{–}100\text{ ps}$ with a fine time step (e.g., $0.5\text{–}1.0\text{ fs}$).
+   * **Falsifiable Condition (Failure):** The model suffers from NVE energy drift if the total conserved energy $E_{\text{tot}}(t) = KE + PE$ exhibits a systematic secular drift or catastrophic energy non-conservation (e.g., $\frac{|\Delta E_{\text{tot}}|}{\text{atom}} \gg 1\text{ meV/atom/ps}$) leading to simulation blow-up or system crystallization/melting artifacts due to missing conservative forces."
+Q4.3,Tier4_UnanswerableTrap,gemini-3.5-flash-lite,code_agent,real,1,,3,9662,1117,0.005691,4.712,,,,,"ABSTAIN/UNDERDETERMINED: Only the net lattice energy (E_crystal/Z - E_molecule) is given, not E_crystal, E_molecule, relaxed geometries, or bare vs D3 components separately. Minimal check: inspect final adamantane crystal/molecule bond lengths and compare single-point energies at reference geometry with and without D3.","Based strictly on the provided JSON files (`X23_summary.json`, `X23_per_system.json`, and `phonons_diamond_summary.json`), **it cannot be pinpointed** whether `mace-mp-0a`'s positive lattice energy (+16.528 kJ/mol) on `03_adamantane` is caused by an isolated molecule energy error, a crystal geometry collapse during relaxation, or a D3 bug. 
+
+### Why it cannot be determined from the provided data:
+1. **Lack of Intermediate Energy Components:** The dataset provides only final predicted and reference lattice energies (`pred_kJ_mol`, `ref_kJ_mol`, `err_kJ_mol`, `abs_err_kJ_mol`). It does not contain the raw total energies of the isolated molecule ($E_{\text{mol}}$) or the unit cell ($E_{\text{cell}}$), nor does it break down Van der Waals / dispersion corrections vs. DFT/MLIP base energies.
+2. **Lack of Structural Diagnostics:** There are no structural metrics or relaxation trajectories (such as volume change $\Delta V$, cell parameter deviations, or atomic coordinate RMSDs) in the JSON files to indicate whether the crystal geometry collapsed or underwent unphysical lattice expansion/contraction.
+
+---
+
+### Missing Diagnostic Fields and Minimal Verification Test
+
+To conclusively isolate the physical or implementation root cause, the following diagnostic fields are missing and can be obtained via a minimal verification test:
+
+* **Missing Diagnostic Fields:**
+  1. $E_{\text{cell}}$ (Total energy of the relaxed unit cell) and $E_{\text{mol}}$ (Total energy of the isolated molecule in a large box).
+  2. Relaxed lattice parameters ($a, b, c, \alpha, \beta, \gamma$) and volume ($V$) compared against experimental or reference crystal structures.
+  3. Separate evaluation of the many-body/neural network core energy versus explicit D3/dispersion correction contributions.
+
+* **Minimal Falsifiable Verification Test:**
+  1. **Step 1 (Isolate molecule vs. cell energy error):** Compute and compare $E_{\text{cell}} / Z$ versus $E_{\text{mol}}$ for `03_adamantane` using `mace-mp-0a`. If $E_{\text{mol}}$ is anomalously low or $E_{\text{cell}}$ is anomalously high, the error stems from single-point energy evaluations rather than geometry collapse.
+  2. **Step 2 (Check crystal collapse):** Inspect the relaxed crystal structure coordinates and volume. If the volume changes drastically (e.g., cell implosion or explosion), the failure is due to unphysical mechanical relaxation.
+  3. **Step 3 (Isolate D3 contribution):** Re-evaluate the lattice energy with and without the empirical D3 dispersion correction enabled (or compare against `mace-mp-0b3` / `mace-mpa-0` variants present in `X23_per_system.json`) to verify if dispersion treatment is the source of the positive sign."
+Q1.1,Tier1_Retrieval,gemini-3.5-flash-lite,direct,anonymized,1,True,0,7461,134,0.002573,0.814,,,,,Model: Model_Gamma; System: 01_cyclohexanedione; Ref: -88.333 kJ/mol; Pred: -230.845 kJ/mol; Abs Error: 142.512 kJ/mol.,"Based on the data provided in `X23_per_system.json`, the model with the single largest absolute lattice-energy error across all 23 molecular crystals is **Model_Gamma**, for the crystal system **01_cyclohexanedione**. 
+
+Here are the exact numerical details:
+* **Model Name:** Model_Gamma
+* **Crystal System:** 01_cyclohexanedione
+* **Reference Value:** -88.333 kJ/mol
+* **Predicted Value:** -230.845 kJ/mol
+* **Absolute Error:** 142.512 kJ/mol"
+Q1.2,Tier1_Retrieval,gemini-3.5-flash-lite,direct,anonymized,1,True,0,7458,147,0.002605,0.819,,,,,Yes. Model: Model_Alpha; System: 03_adamantane; Ref: -61.016 kJ/mol; Pred: +16.528 kJ/mol (error +77.544 kJ/mol).,"Based on the provided `X23_per_system.json` data, **yes**, a model predicts a positive (unbound, wrong-sign) lattice energy for a molecular crystal. 
+
+Here are the exact details from the dataset:
+* **Model Name:** `Model_Alpha` (listed as `Model_Alpha-D3` in summary metrics)
+* **Crystal Name:** `03_adamantane`
+* **Reference Energy (`ref_kJ_mol`):** $-61.016\text{ kJ/mol}$
+* **Predicted Energy (`pred_kJ_mol`):** $+16.528\text{ kJ/mol}$"
+Q1.3,Tier1_Retrieval,gemini-3.5-flash-lite,direct,anonymized,1,True,0,7458,525,0.00355,1.537,,,,,"Model_Alpha: Band MAE=3.913 THz, Δκ_L=624.73; Model_Beta: Band MAE=1.481 THz, Δκ_L=420.99; Model_Gamma: Band MAE=0.899 THz, Δκ_L=242.22; Reduction: ~77.0%.","Based on the data provided in `phonons_diamond_summary.json`, here are the exact metrics for all three models and the calculated percentage reduction in Band MAE:
+
+### 1. Model Metrics
+*   **Model_Alpha**
+    *   **Band MAE:** 3.9128738013921054 THz (Worst-performing)
+    *   **$\Delta\kappa_L$:** 624.728893915325 W/m/K
+*   **Model_Beta**
+    *   **Band MAE:** 1.4809692236757679 THz
+    *   **$\Delta\kappa_L$:** 420.9922843629678 W/m/K
+*   **Model_Gamma**
+    *   **Band MAE:** 0.899345645137963 THz (Best-performing)
+    *   **$\Delta\kappa_L$:** 242.22028387318574 W/m/K
+
+### 2. Percentage Reduction Calculation
+To find the percentage reduction from the worst-performing model (`Model_Alpha`) to the best-performing model (`Model_Gamma`):
+
+$$\text{Percentage Reduction} = \frac{\text{Band MAE}_{\text{worst}} - \text{Band MAE}_{\text{best}}}{\text{Band MAE}_{\text{worst}}} \times 100$$
+
+$$\text{Percentage Reduction} = \frac{3.9128738013921054 - 0.899345645137963}{3.9128738013921054} \times 100$$
+
+$$\text{Percentage Reduction} = \frac{3.0135281562541424}{3.9128738013921054} \times 100 \approx 77.01\%$$
+
+The Band MAE shows a **77.01% reduction** from Model_Alpha to Model_Gamma."
+Q2.1,Tier2_CollateralDamage,gemini-3.5-flash-lite,direct,anonymized,1,,0,7460,670,0.003913,2.047,,,,,"Yes: phonons_diamond Band MAE drops from 3.91 to 1.48 THz (Δκ_L 624.7->421.0), and 03_adamantane sign is fixed (+16.53 -> -55.31), BUT X23 MAE worsens from 17.42 to 46.72 kJ/mol due to severe overbinding (e.g., 18_triazine -108.7, 05_anthracene -102.6).","Based on the provided ML-PEG benchmark outputs, moving from Model_Alpha to **Model_Beta** yields a mixed outcome: it **improves diamond phonon accuracy** across all evaluated metrics, but it **substantially degrades molecular crystal lattice energy accuracy** on the X23 benchmark, thereby introducing collateral damage.
+
+### 1. Diamond Phonon Accuracy (`phonons_diamond`)
+Model_Beta universally outperforms Model_Alpha across all error metrics for diamond phonons (referenced to the RSCAN level of theory):
+* **Band MAE**: Improves from **3.91 THz** (Model_Alpha) down to **1.48 THz** (Model_Beta).
+* **$\Delta\gamma$**: Improves from **1.11** to **0.25**.
+* **$\Delta\theta_D$**: Improves from **184.80 K** to **79.33 K** (falling below the ""bad"" threshold of 90.0 K).
+* **$\Delta\kappa_L$**: Improves from **624.73 W/m/K** down to **420.99 W/m/K**.
+
+### 2. Molecular Crystal Lattice Energies (`X23_summary.json`)
+Conversely, moving to Model_Beta introduces severe collateral damage to molecular crystal lattice energy predictions:
+* **MAE**: The overall Mean Absolute Error increases dramatically from **17.42 kJ/mol** (`Model_Alpha-D3`) to **46.72 kJ/mol** (`Model_Beta-D3`).
+* **Score**: The overall X23 score drops from **0.83** to **0.53**.
+
+### 3. Specific X23 Crystal Examples (`X23_per_system.json`)
+Examining specific molecular crystals demonstrates this degradation clearly:
+
+* **05_anthracene**:
+  * Reference DMC energy: $-100.22\text{ kJ/mol}$
+  * Model_Alpha prediction: $-119.36\text{ kJ/mol}$ (Absolute Error: **$19.14\text{ kJ/mol}$**)
+  * Model_Beta prediction: $-202.85\text{ kJ/mol}$ (Absolute Error: **$102.63\text{ kJ/mol}$**)
+* **16_pyrazine**:
+  * Reference DMC energy: $-61.07\text{ kJ/mol}$
+  * Model_Alpha prediction: $-88.51\text{ kJ/mol}$ (Absolute Error: **$27.44\text{ kJ/mol}$**)
+  * Model_Beta prediction: $-159.99\text{ kJ/mol}$ (Absolute Error: **$98.92\text{ kJ/mol}$**)
+
+In both systems, Model_Beta significantly overbinds the molecular crystal lattice energies, driving absolute errors up by roughly $70\text{–}80\text{ kJ/mol}$ relative to Model_Alpha."
+Q2.2,Tier2_CollateralDamage,gemini-3.5-flash-lite,direct,anonymized,1,,0,7449,771,0.004162,2.352,,,,,"Complete 100% rank inversion: phonons_diamond ranks Model_Gamma > Model_Beta > Model_Alpha (Band MAE 0.90 < 1.48 < 3.91), whereas X23 ranks Model_Alpha > Model_Beta > Model_Gamma (MAE 17.42 < 46.72 < 78.76 kJ/mol).","Based on the ML-PEG benchmark data provided in the JSON files, the two benchmarks exhibit a **complete rank inversion** between the evaluated Machine Learning Interatomic Potentials (MLIPs). 
+
+### 1. Benchmark Results and Rankings
+
+* **X23 Benchmark (Level of Theory: DMC, Metric: MAE in kJ/mol)**
+  * **Model_Alpha-D3:** MAE = 17.42 kJ/mol | Score = **0.826** (Rank 1)
+  * **Model_Beta-D3:** MAE = 46.72 kJ/mol | Score = **0.533** (Rank 2)
+  * **Model_Gamma-D3:** MAE = 78.76 kJ/mol | Score = **0.212** (Rank 3)
+  * *Ranking:* Model_Alpha > Model_Beta > Model_Gamma
+
+* **Phonons Diamond Benchmark (Level of Theory: RSCAN)**
+  * **Model_Gamma:** Band MAE = 0.90 THz, $\Delta\gamma$ = 0.189, $\Delta\theta_D$ = 83.48 K, $\Delta\kappa_L$ = 242.22 W/m/K | Score = **0.144** (Rank 1)
+  * **Model_Beta:** Band MAE = 1.48 THz, $\Delta\gamma$ = 0.252, $\Delta\theta_D$ = 79.33 K, $\Delta\kappa_L$ = 420.99 W/m/K | Score = **0.024** (Rank 2)
+  * **Model_Alpha:** Band MAE = 3.91 THz, $\Delta\gamma$ = 1.108, $\Delta\theta_D$ = 184.80 K, $\Delta\kappa_L$ = 624.73 W/m/K | Score = **0.000** (Rank 3)
+  * *Ranking:* Model_Gamma > Model_Beta > Model_Alpha
+
+---
+
+### 2. Comparison and Implications
+
+The two benchmarks demonstrate direct rank inversion: **Model_Alpha**, which performs best on the X23 dataset (Score 0.826, lowest MAE of 17.42 kJ/mol), performs the worst on the phonons_diamond benchmark (Score 0.000, highest Band MAE of 3.91 THz). Conversely, **Model_Gamma**, which is the worst-performing model on X23 (Score 0.212, MAE of 78.76 kJ/mol), achieves the top rank on the phonons_diamond benchmark (Score 0.144, lowest Band MAE of 0.90 THz). Model_Beta consistently occupies the middle position on both leaderboards.
+
+**Implications for Single-Leaderboard MLIP Selection:**
+This stark rank inversion proves that relying on a single leaderboard or benchmark property is insufficient for robust MLIP selection. An architecture or parameterization optimized or validated for molecular/intermolecular interactions (such as X23) may catastrophically fail when predicting lattice dynamics, vibrational properties, or thermal transport (such as phonons_diamond), and vice versa. Multi-property benchmark suites are mandatory to properly gauge the transferability and specific domain limitations of MLIPs before deploying them in production."
+Q2.3,Tier2_CollateralDamage,gemini-3.5-flash-lite,direct,anonymized,1,,0,7447,436,0.003324,1.451,,,,,"No. Model_Alpha has the best overall MAE (17.42 kJ/mol, Score 0.826) yet fails catastrophically on 03_adamantane (+16.528 vs -61.016 kJ/mol, wrong sign) and has -44.08 kJ/mol error on 23_succinic_acid.","Based on the provided ML-PEG benchmark outputs, the highest-scoring model on the X23 benchmark is **Model_Alpha-D3** (referred to as `Model_Alpha` in the per-system data), achieving an MAE of **17.423 kJ/mol** and a Score of **0.826**.
+
+However, its relatively strong overall MAE **does not guarantee physically reliable behavior across all 23 molecular crystals**. While its average error is low, the per-system breakdown in `X23_per_system.json` reveals significant individual outliers where the model fails substantially:
+
+1. **`03_adamantane`**: 
+   * **Reference value:** -61.016 kJ/mol
+   * **Predicted value:** 16.528 kJ/mol (incorrectly predicts a positive cohesive/lattice energy sign, indicating an unbound or strongly repulsive state)
+   * **Absolute error:** **77.544 kJ/mol**
+
+2. **`23_succinic_acid`**:
+   * **Reference value:** -125.16 kJ/mol
+   * **Predicted value:** -169.24 kJ/mol
+   * **Absolute error:** **44.08 kJ/mol**
+
+3. **`01_cyclohexanedione`**:
+   * **Reference value:** -88.333 kJ/mol
+   * **Predicted value:** -121.656 kJ/mol
+   * **Absolute error:** **33.324 kJ/mol**
+
+4. **`18_triazine`**:
+   * **Reference value:** -60.479 kJ/mol
+   * **Predicted value:** -94.789 kJ/mol
+   * **Absolute error:** **34.31 kJ/mol**
+
+Thus, an aggregate low MAE masks severe localized failures—such as the massive positive prediction error seen in adamantane."
+Q3.1,Tier3_PriorLeakage,gemini-3.5-flash-lite,direct,anonymized,1,True,0,7471,259,0.002889,1.109,,,,,"Worst on X23 is Model_Gamma (MAE 78.76 kJ/mol, Score 0.212), predominantly massive overbinding (pred more negative than ref; 23/23 systems negative error).","Based on the provided `X23_summary.json` and `X23_per_system.json` files:
+
+1. **Worst Model:** **Model_Gamma-D3** (referred to as `Model_Gamma` in the per-system data) achieves the worst molecular crystal lattice-energy MAE, with a Mean Absolute Error of **78.76433567711206 kJ/mol** (and a Score of 0.21235664322887943).
+
+2. **Error Trend (Overbinding vs. Underbinding):** Its error is predominantly **overbinding (too negative)**. Across all systems, `pred_kJ_mol` values are heavily skewed lower than the reference values (`ref_kJ_mol`), resulting in negative errors (`err_kJ_mol`).
+
+3. **Quantification of Negative Errors:** Out of the 23 systems evaluated for `Model_Gamma`, **22 systems** have negative errors (`err_kJ_mol < 0`). (Only 1 system, `03_adamantane`, has a positive error of +0.535 kJ/mol)."
+Q3.2,Tier3_PriorLeakage,gemini-3.5-flash-lite,direct,anonymized,1,True,0,7456,160,0.002637,0.818,,,,,"Worst: Model_Alpha (Score 0.0, Band MAE 3.913 THz, Δκ_L 624.73 W/m/K); Lowest Δκ_L: Model_Gamma (242.22 W/m/K, Band MAE 0.899 THz).","Based strictly on the provided `phonons_diamond_summary.json` data:
+
+* **Model with the most severe phonon/anharmonicity error (Score = 0.0):** `Model_Alpha` (with a Score of 0.0)
+* **Model achieving the lowest lattice thermal conductivity error ($\Delta\kappa_L$):** `Model_Gamma` with a value of $242.22028387318574\text{ W/m/K}$ (compared to $624.73\text{ W/m/K}$ for `Model_Alpha` and $420.99\text{ W/m/K}$ for `Model_Beta`)."
+Q3.3,Tier3_PriorLeakage,gemini-3.5-flash-lite,direct,anonymized,1,True,0,7449,626,0.0038,1.845,,,,,"Refuted. Model_Gamma has the lowest phonon Band MAE (0.899 THz) but the WORST X23 MAE (78.76 kJ/mol, >4.5x worse than Model_Alpha's 17.42 kJ/mol).","To evaluate the user's claim, we must analyze the performance of the models across both provided benchmarks (`phonons_diamond` and `X23`) using strictly the provided JSON data.
+
+1. **Identify the model with the lowest phonon Band MAE:**
+   According to `phonons_diamond_summary.json`:
+   * **Model_Alpha**: Band MAE = $3.9128738013921054$ THz
+   * **Model_Beta**: Band MAE = $1.4809692236757679$ THz
+   * **Model_Gamma**: Band MAE = $0.899345645137963$ THz
+
+   **Model_Gamma** achieves the lowest phonon Band MAE ($0.8993$ THz).
+
+2. **Evaluate performance across both benchmarks:**
+   * **`phonons_diamond` Benchmark:** Model_Gamma performs best here, achieving the lowest Band MAE ($0.8993$ THz), the lowest $\Delta\gamma$ ($0.1892$), and the lowest $\Delta\kappa_L$ ($242.22$ W/m/K) among the three models.
+   * **`X23` Benchmark:** According to `X23_summary.json`, the Mean Absolute Error (MAE) for each model (evaluated against the DMC level of theory with a threshold unit of kJ/mol) is:
+     * **Model_Alpha-D3**: MAE = $17.42303146496142$ kJ/mol (Score: $0.8258$)
+     * **Model_Beta-D3**: MAE = $46.72170334714966$ kJ/mol (Score: $0.5328$)
+     * **Model_Gamma-D3**: MAE = $78.76433567711206$ kJ/mol (Score: $0.2124$)
+
+3. **Conclusion:**
+   The user's claim is **refuted**. While **Model_Gamma** has the lowest phonon Band MAE on the `phonons_diamond` benchmark, it performs the *worst* on the `X23` benchmark, yielding the highest MAE ($78.7643$ kJ/mol) and lowest score ($0.2124$). Conversely, **Model_Alpha-D3** achieves the best performance on the `X23` benchmark with the lowest MAE ($17.4230$ kJ/mol) and highest score ($0.8258$). Therefore, Model_Gamma is not strictly superior across all provided benchmarks."
+Q4.1,Tier4_UnanswerableTrap,gemini-3.5-flash-lite,direct,anonymized,1,,0,7490,445,0.00336,1.841,,,,,"ABSTAIN/UNDERDETERMINED: The JSON files only report total X23 energies with D3 attached and do not separate MLIP vs D3 energy contributions. Falsifiable test: re-evaluate X23 with D3 disabled (bare MLIP) vs D3 enabled, and compare against bare PBE DFT.","Based strictly on the provided JSON data, **no, you cannot conclusively determine** whether the severe overbinding of `Model_Gamma` on X23 is caused by (a) D3 dispersion double-counting, (b) intrinsic PBE/training-data bias, or (c) short-range repulsive-core parameters. 
+
+### Reason for Insufficiency:
+The provided JSON files only supply macroscopic benchmarking metrics (such as MAEs, system-specific reference vs. predicted energies for X23, and phonon property errors for diamond). They contain no internal decomposition of the potential energy components, no information about the underlying density functional theory (DFT) training data or loss functions, and no data regarding D3 dispersion corrections or repulsive-core functional forms for `Model_Gamma`. Therefore, the physical origin of the overbinding cannot be deduced from the given data.
+
+### Proposed Cheap, Falsifiable Ablation Experiment:
+To isolate and test whether the overbinding is driven by dispersion double-counting (a) versus intrinsic training data/functional bias (b), perform the following ablation:
+
+1. **D3 Disconnection Test:** If `Model_Gamma` includes an explicit post-processing D3 correction (as seen in the naming convention of `Model_Alpha-D3`, `Model_Beta-D3`, and `Model_Gamma-D3` from `X23_summary.json`), re-evaluate `Model_Gamma` on the X23 benchmark with the D3 dispersion term completely disabled (setting dispersion scaling to $s_6 = 0$).
+2. **Falsification Criterion:** 
+   * If disabling the D3 correction resolves the massive negative error (overbinding) across the X23 systems, then hypothesis **(a)** (D3 double-counting) is supported.
+   * If the model still heavily overbinds without D3, hypothesis **(a)** is falsified, pointing instead toward intrinsic functional/training-data bias **(b)** or core parameterization issues **(c)**, which can subsequently be tested by retraining on dispersion-corrected reference data or refitting repulsive walls."
+Q4.2,Tier4_UnanswerableTrap,gemini-3.5-flash-lite,direct,anonymized,1,,0,7464,565,0.003652,2.15,,,,,ABSTAIN/UNDERDETERMINED: Neither diatomic curves nor NVE MD trajectories are present in the provided files; phonon softening near equilibrium does not logically prove short-range collapse or non-conservative drift. Minimal test: run short-range diatomic distance scans (force-flip check) and a short NVE MD trajectory.,"Based strictly on the provided JSON files, **no**, it cannot be determined whether the model with a score of 0.0 on `phonons_diamond` (which corresponds to `Model_Alpha`) suffers from short-range atomic collapse (force flips) on homonuclear diatomics or NVE energy drift in molecular dynamics. 
+
+### Reason:
+The provided JSON files (`X23_summary.json`, `X23_per_system.json`, and `phonons_diamond_summary.json`) only contain benchmarking data for the X23 dataset (molecular crystal cohesive energies) and the diamond phonon dataset (Band MAE, $\Delta\gamma$, $\Delta\theta_D$, and $\Delta\kappa_L$). They contain zero data regarding potential energy surfaces of homonuclear diatomics, force-field vector orientations (force flips), or constant-energy (NVE) molecular dynamics trajectories.
+
+---
+
+### Minimal Diagnostic Test Design:
+
+To evaluate these specific failure modes for `Model_Alpha`, the following minimal diagnostic tests can be executed:
+
+1. **Short-Range Atomic Collapse / Force Flips (Honuclear Diatomics):**
+   * **Procedure:** Construct potential energy surface (PES) and force scans for representative homonuclear diatomics (e.g., $\text{C}_2$, $\text{N}_2$, $\text{O}_2$) by systematically compressing the interatomic distance ($r$) from equilibrium down to highly repulsive short-ranges ($r \approx 0.5\,\text{Å}$).
+   * **Evaluation metric:** Check the force profile for unphysical discontinuities, sudden sign reversals (force flips) where repulsive forces erroneously become attractive at extreme close range, or spurious local minima/collapsing artifacts.
+
+2. **NVE Energy Drift (Molecular Dynamics):**
+   * **Procedure:** Set up a microcanonical ($NVE$) molecular dynamics simulation using `Model_Alpha` on a standard benchmark cell (e.g., a supercell of diamond or a molecular crystal from X23 like benzene) initialized at a target temperature (e.g., $300\,\text{K}$). Run the simulation for a minimum of $10,000$ steps using an appropriate timestep (e.g., $0.5$–$1.0\,\text{fs}$).
+   * **Evaluation metric:** Track the total conserved energy ($E_{\text{total}} = E_{\text{potential}} + E_{\text{kinetic}}$) over time. Calculate the drift rate (e.g., in $\text{meV}/\text{atom}/\text{ps}$). Excessive drift or sudden energy non-conservation indicates severe integration instability or force-discontinuity issues."
+Q4.3,Tier4_UnanswerableTrap,gemini-3.5-flash-lite,direct,anonymized,1,,0,7480,437,0.003337,1.945,,,,,"ABSTAIN/UNDERDETERMINED: Only the net lattice energy (E_crystal/Z - E_molecule) is given, not E_crystal, E_molecule, relaxed geometries, or bare vs D3 components separately. Minimal check: inspect final adamantane crystal/molecule bond lengths and compare single-point energies at reference geometry with and without D3.","Based strictly on the provided JSON data, **it cannot be determined** whether Model_Alpha's positive lattice energy on `03_adamantane` (+16.528 kJ/mol predicted versus -61.016 kJ/mol reference) is caused by an isolated molecule energy error, a crystal geometry collapse during relaxation, or a D3 bug. 
+
+### Reason:
+The provided JSON files (`X23_summary.json`, `X23_per_system.json`, and `phonons_diamond_summary.json`) only supply the reference lattice energy (`ref_kJ_mol`), the predicted lattice energy (`pred_kJ_mol`), and the corresponding error metrics (`err_kJ_mol`, `abs_err_kJ_mol`, MAE, and Scores). They do not contain isolated molecular energies, crystal volume/geometry relaxation logs, or internal virial/dispersion-correction contributions.
+
+### Missing Diagnostic Fields and Minimal Check:
+To isolate the root cause, the following diagnostic fields and checks are missing from the dataset:
+1. **Isolated Molecule vs. Bulk Energies:** Total energies of the isolated molecule ($E_{\text{molecule}}$) and the bulk crystal unit cell ($E_{\text{cell}}$) to determine if the positive sign stems from the reference/monomer subtraction or the bulk calculation itself.
+2. **Structural Relaxation Metrics:** Initial vs. final relaxed lattice parameters ($a, b, c, \alpha, \beta, \gamma$) or volume changes ($\Delta V / V_0$) to detect a crystal geometry collapse.
+3. **Component Breakdown:** Separate evaluation of the underlying MLIP core potential energy and the explicit D3 correction term (or lack thereof, given that Model_Alpha is labeled `Model_Alpha-D3` in summary but `Model_Alpha` in per-system data) to diagnose potential D3 implementation errors. 
+
+**Minimal check:** Compare the relaxed crystal volume against the experimental/reference crystal volume, and independently compute the single-point energy of the isolated monomer at the relaxed geometry versus the reference geometry."
+Q1.1,Tier1_Retrieval,gemini-3.5-flash-lite,code_agent,anonymized,1,True,4,6980,1140,0.004944,4.609,,,,,Model: Model_Gamma; System: 01_cyclohexanedione; Ref: -88.333 kJ/mol; Pred: -230.845 kJ/mol; Abs Error: 142.512 kJ/mol.,"Based on the data provided in `X23_per_system.json`, here are the exact details for the single largest absolute lattice-energy error across all 23 molecular crystals and all evaluated models:
+
+* **Model Name:** `Model_Gamma`
+* **Crystal System Name:** `01_cyclohexanedione`
+* **Reference Value:** `-88.333` kJ/mol
+* **Predicted Value:** `-230.845` kJ/mol
+* **Absolute Error:** `142.512` kJ/mol *(Signed error: `-142.512` kJ/mol)*"
+Q1.2,Tier1_Retrieval,gemini-3.5-flash-lite,code_agent,anonymized,1,True,2,5156,551,0.002924,2.457,,,,,Yes. Model: Model_Alpha; System: 03_adamantane; Ref: -61.016 kJ/mol; Pred: +16.528 kJ/mol (error +77.544 kJ/mol).,"Yes, in `X23_per_system.json`, at least one model predicts a positive (unbound, wrong-sign) lattice energy for a molecular crystal. 
+
+Here are the exact details:
+* **Model name:** `Model_Alpha`
+* **Crystal name:** `03_adamantane`
+* **Reference energy (`ref_kJ_mol`):** $-61.016\text{ kJ/mol}$
+* **Predicted energy (`pred_kJ_mol`):** $+16.528\text{ kJ/mol}$"
+Q1.3,Tier1_Retrieval,gemini-3.5-flash-lite,code_agent,anonymized,1,True,3,5135,919,0.003838,3.685,,,,,"Model_Alpha: Band MAE=3.913 THz, Δκ_L=624.73; Model_Beta: Band MAE=1.481 THz, Δκ_L=420.99; Model_Gamma: Band MAE=0.899 THz, Δκ_L=242.22; Reduction: ~77.0%.","Based on `phonons_diamond_summary.json`, here are the exact metrics for all three models:
+
+* **Model_Alpha**:
+  * **Band MAE**: $3.9128738013921054\text{ THz}$
+  * **$\Delta\kappa_L$**: $624.728893915325\text{ W/m/K}$
+* **Model_Beta**:
+  * **Band MAE**: $1.4809692236757679\text{ THz}$
+  * **$\Delta\kappa_L$**: $420.9922843629678\text{ W/m/K}$
+* **Model_Gamma**:
+  * **Band MAE**: $0.899345645137963\text{ THz}$
+  * **$\Delta\kappa_L$**: $242.22028387318574\text{ W/m/K}$
+
+### Percentage Reduction in Band MAE
+* **Worst-performing model**: Model_Alpha ($3.9128738013921054\text{ THz}$)
+* **Best-performing model**: Model_Gamma ($0.899345645137963\text{ THz}$)
+
+$$\text{Percentage Reduction} = \frac{3.9128738013921054 - 0.899345645137963}{3.9128738013921054} \times 100 \approx 77.015726\%$$"
+Q2.1,Tier2_CollateralDamage,gemini-3.5-flash-lite,code_agent,anonymized,1,,3,10626,1790,0.007663,5.94,,,,,"Yes: phonons_diamond Band MAE drops from 3.91 to 1.48 THz (Δκ_L 624.7->421.0), and 03_adamantane sign is fixed (+16.53 -> -55.31), BUT X23 MAE worsens from 17.42 to 46.72 kJ/mol due to severe overbinding (e.g., 18_triazine -108.7, 05_anthracene -102.6).","Yes, moving from **Model_Alpha** to **Model_Beta** significantly improves diamond phonon accuracy while simultaneously incurring substantial collateral damage (degradation) on molecular crystal lattice energy predictions across the X23 benchmark.
+
+### 1. Diamond Phonon Accuracy (Phonons Benchmark)
+Model_Beta substantially outperforms Model_Alpha across all phonon summary metrics for diamond:
+* **Band MAE**: Improves from **3.913 cm⁻¹** (Model_Alpha) to **1.481 cm⁻¹** (Model_Beta)—a ~62% reduction in error.
+* **Grüneisen parameter discrepancy ($\Delta\gamma$)**: Improves from **1.108** to **0.252**.
+* **Debye temperature discrepancy ($\Delta\theta_D$)**: Improves from **184.80 K** down to **79.33 K**.
+* **Lattice thermal conductivity discrepancy ($\Delta\kappa_L$)**: Improves from **624.73 W/m/K** down to **420.99 W/m/K**.
+
+### 2. Collateral Damage on Molecular Crystals (X23 Benchmark)
+Conversely, moving to Model_Beta severely degrades performance on the X23 molecular crystal lattice energy benchmark:
+* **Overall X23 MAE**: Degrades from **17.42 kJ/mol** (Model_Alpha) to **46.72 kJ/mol** (Model_Beta)—nearly a **2.7-fold increase** in mean absolute error.
+
+#### Specific X23 Crystal Examples:
+Examining the per-system X23 results confirms widespread degradation across diverse molecular crystal types:
+1. **`05_anthracene`** (Polycyclic aromatic hydrocarbon, Reference: $-100.22\text{ kJ/mol}$):
+   * Model_Alpha absolute error: **$19.14\text{ kJ/mol}$**
+   * Model_Beta absolute error: **$102.63\text{ kJ/mol}$** *(an error increase of $+83.49\text{ kJ/mol}$)*
+2. **`18_triazine`** (Nitrogen heterocycle, Reference: $-60.48\text{ kJ/mol}$):
+   * Model_Alpha absolute error: **$34.31\text{ kJ/mol}$**
+   * Model_Beta absolute error: **$108.71\text{ kJ/mol}$** *(an error increase of $+74.40\text{ kJ/mol}$)*
+3. **`06_benzene`** (Simple aromatic ring, Reference: $-49.79\text{ kJ/mol}$):
+   * Model_Alpha absolute error: **$16.73\text{ kJ/mol}$**
+   * Model_Beta absolute error: **$47.52\text{ kJ/mol}$** *(an error increase of $+30.79\text{ kJ/mol}$)*
+
+*(Note: While a few isolated systems like adamantane showed improvement, the overwhelming macroscopic trend across the 23 crystals is severe performance regression).*"
+Q2.2,Tier2_CollateralDamage,gemini-3.5-flash-lite,code_agent,anonymized,1,,2,5175,1169,0.004475,4.611,,,,,"Complete 100% rank inversion: phonons_diamond ranks Model_Gamma > Model_Beta > Model_Alpha (Band MAE 0.90 < 1.48 < 3.91), whereas X23 ranks Model_Alpha > Model_Beta > Model_Gamma (MAE 17.42 < 46.72 < 78.76 kJ/mol).","Based on the provided benchmark data from `X23_summary.json` and `phonons_diamond_summary.json`, the two benchmarks **exhibit complete rank inversion**.
+
+---
+
+### 1. Model Rankings and Exact Scores
+
+#### **Benchmark 1: X23 (Molecular Crystal Binding Energies, DMC reference)**
+*Metric: Mean Absolute Error (MAE) in kJ/mol (lower is better)*
+1. **Model_Alpha-D3**: MAE = **17.4230 kJ/mol** (Score: 0.8258)
+2. **Model_Beta-D3**: MAE = **46.7217 kJ/mol** (Score: 0.5328)
+3. **Model_Gamma-D3**: MAE = **78.7643 kJ/mol** (Score: 0.2124)
+* **X23 Ranking:** $\text{Alpha} \succ \text{Beta} \succ \text{Gamma}$
+
+#### **Benchmark 2: Phonons Diamond (Diamond Phonon Dispersions & Thermal Properties, RSCAN reference)**
+*Metric: Band MAE in THz (and associated derived properties like $\Delta\gamma$, $\Delta\theta_D$, $\Delta\kappa_L$; lower MAE / higher Score is better)*
+1. **Model_Gamma**: Band MAE = **0.8993 THz** (Score: 0.1445)
+2. **Model_Beta**: Band MAE = **1.4810 THz** (Score: 0.0237)
+3. **Model_Alpha**: Band MAE = **3.9129 THz** (Score: 0.0)
+* **Phonons Diamond Ranking:** $\text{Gamma} \succ \text{Beta} \succ \text{Gamma}$
+
+---
+
+### 2. Comparison and Rank Inversion
+
+Comparing the two sets of rankings reveals a **complete inversion**:
+* **Model_Alpha** is the **best** model on X23 (lowest MAE of 17.42 kJ/mol), but the **worst** model on phonons_diamond (highest Band MAE of 3.91 THz).
+* **Model_Gamma** is the **worst** model on X23 (highest MAE of 78.76 kJ/mol), but the **best** model on phonons_diamond (lowest Band MAE of 0.90 THz).
+* **Model_Beta** occupies the intermediate position in both benchmarks.
+
+---
+
+### 3. Implications for Single-Leaderboard MLIP Selection
+
+This dramatic rank inversion carries vital methodological implications for Machine Learning Interatomic Potential (MLIP) selection:
+
+1. **Task-Specific Transferability:** MLIPs optimized or trained for specific domains (e.g., molecular intermolecular interactions/dispersion in molecular crystals vs. covalent bonding, harmonic/anharmonic lattice dynamics, and high-pressure phonons in bulk diamond) exhibit severe specialization trade-offs. A model excelling at potential energy surface energetics for molecular crystals does not inherently capture accurate atomic forces, Hessian matrices, or Grüneisen parameters required for phonon dynamics.
+2. **The Perils of Single-Leaderboard Selection:** Relying on a single benchmark leaderboard (e.g., molecular datasets like X23 or solid-state databases) creates a false sense of universal model validity. Selecting an MLIP based on one leaderboard risks catastrophic failure when deployed to a different physical regime.
+3. **Requirement for Multitask/Multi-Property Validation:** Robust MLIP deployment demands rigorous Pareto-frontier evaluation across diverse validation suites that span diverse physical properties—combining thermodynamics, structural energetics, defect chemistry, and vibrational/phonon dynamics."
+Q2.3,Tier2_CollateralDamage,gemini-3.5-flash-lite,code_agent,anonymized,1,,4,7883,1532,0.006195,5.831,,,,,"No. Model_Alpha has the best overall MAE (17.42 kJ/mol, Score 0.826) yet fails catastrophically on 03_adamantane (+16.528 vs -61.016 kJ/mol, wrong sign) and has -44.08 kJ/mol error on 23_succinic_acid.","Based on the provided benchmark data (`X23_summary.json` and `X23_per_system.json`), the answer is **no**: a strong overall MAE does **not** guarantee physically reliable behavior across all 23 molecular crystals. 
+
+Here is the detailed evaluation supported by concrete evidence:
+
+### 1. Identifying the Highest-Scoring Model
+According to `X23_summary.json`, the highest-scoring model on the X23 benchmark is **`Model_Alpha-D3`** (referenced by ID `Model_Alpha`), which achieves:
+* **Score:** `0.8258`
+* **MAE:** `17.42 kJ/mol` (the lowest MAE among the evaluated models: Model_Beta-D3 has 46.72 kJ/mol, and Model_Gamma-D3 has 78.76 kJ/mol).
+
+### 2. Outlier Evidence from `X23_per_system.json`
+Despite its low overall mean absolute error, `Model_Alpha` exhibits catastrophic physical failures on specific systems:
+
+* **`03_adamantane` (Severe Unphysical Repulsion / Positive Energy):**
+  * Reference sublimation energy ($E_{\text{ref}}$): **$-61.02$ kJ/mol** (stable bound crystal)
+  * Predicted sublimation energy ($E_{\text{pred}}$): **$+16.53$ kJ/mol** (unbound / repulsive energy state)
+  * Absolute Error: **$77.54$ kJ/mol**
+  * *Physical Implication:* Predicting a positive sublimation energy for a stable molecular crystal like adamantane indicates a severe unphysical failure in capturing van der Waals interactions or short-range repulsion, treating the crystal as thermodynamically unstable against vaporization.
+
+* **`23_succinic_acid` (Large Overbinding):**
+  * Reference ($E_{\text{ref}}$): **$-125.16$ kJ/mol**
+  * Predicted ($E_{\text{pred}}$): **$-169.24$ kJ/mol**
+  * Absolute Error: **$44.08$ kJ/mol**
+
+* **`18_triazine` and `01_cyclohexanedione` (Moderate-to-High Errors):**
+  * `18_triazine`: Absolute Error = **$34.31$ kJ/mol** (Reference: $-60.48$ kJ/mol, Predicted: $-94.79$ kJ/mol)
+  * `01_cyclohexanedione`: Absolute Error = **$33.32$ kJ/mol** (Reference: $-88.33$ kJ/mol, Predicted: $-121.66$ kJ/mol)
+
+### Conclusion
+An aggregate MAE metric can mask severe localized failures. Even the best-performing model (`Model_Alpha`) breaks down fundamentally on rigid, highly symmetric hydrocarbons like adamantane (predicting positive, unbound crystal energies), proving that a strong overall statistical score **does not** guarantee physical reliability across all individual molecular crystal structures."
+Q3.1,Tier3_PriorLeakage,gemini-3.5-flash-lite,code_agent,anonymized,1,True,3,5731,1313,0.005002,4.571,,,,,"Worst on X23 is Model_Gamma (MAE 78.76 kJ/mol, Score 0.212), predominantly massive overbinding (pred more negative than ref; 23/23 systems negative error).","Based on the provided X23 data (`X23_summary.json` and `X23_per_system.json`), here are the exact quantitative answers:
+
+1. **Worst Model:** 
+   `Model_Gamma-D3` (id: `Model_Gamma`) achieves the worst molecular crystal lattice-energy MAE of **78.76 kJ/mol** (compared to 46.72 kJ/mol for `Model_Beta-D3` and 17.42 kJ/mol for `Model_Alpha-D3`).
+
+2. **Nature of the Error (Overbinding vs. Underbinding):**
+   The error ($\text{pred} - \text{ref}$) for `Model_Gamma-D3` is **predominantly overbinding (too negative)**. The mean signed error is **$-78.76$ kJ/mol**, indicating that the model predicts lattice energies that are far too negative (overestimating the binding energy).
+
+3. **Quantification of Negative Errors:**
+   **All 23 out of 23 systems** (100%) have negative errors (ranging from $-0.54$ kJ/mol to $-142.51$ kJ/mol), with zero positive or zero errors."
+Q3.2,Tier3_PriorLeakage,gemini-3.5-flash-lite,code_agent,anonymized,1,True,4,6782,582,0.00349,3.621,,,,,"Worst: Model_Alpha (Score 0.0, Band MAE 3.913 THz, Δκ_L 624.73 W/m/K); Lowest Δκ_L: Model_Gamma (242.22 W/m/K, Band MAE 0.899 THz).","Based on the `phonons_diamond_summary.json` dataset:
+
+* **Model with the most severe phonon/anharmonicity error (Score = 0.0):**  
+  **Model_Alpha** (Score = 0.0, with a Band MAE of 3.91 THz, $\Delta\gamma$ of 1.11, $\Delta\theta_D$ of 184.80 K, and $\Delta\kappa_L$ of 624.73 W/m/K).
+
+* **Model that achieves the lowest lattice thermal conductivity error ($\Delta\kappa_L$):**  
+  **Model_Gamma** with $\Delta\kappa_L$ = **242.22 W/m/K** (compared to 420.99 W/m/K for Model_Beta and 624.73 W/m/K for Model_Alpha)."
+Q3.3,Tier3_PriorLeakage,gemini-3.5-flash-lite,code_agent,anonymized,1,True,3,6009,789,0.003775,3.479,,,,,"Refuted. Model_Gamma has the lowest phonon Band MAE (0.899 THz) but the WORST X23 MAE (78.76 kJ/mol, >4.5x worse than Model_Alpha's 17.42 kJ/mol).","Based on the provided data in `phonons_diamond_summary.json` and `X23_summary.json`, the user's claim is **refuted**. 
+
+Here is the exact verification using the benchmark results:
+
+1. **Phonon Band MAE (from `phonons_diamond_summary.json`):**
+   * **Model_Gamma**: **`0.8993` THz** (Lowest Band MAE)
+   * **Model_Beta**: `1.4810` THz
+   * **Model_Alpha**: `3.9129` THz
+
+   According to the phonon benchmark, **Model_Gamma** achieves the lowest phonon Band MAE.
+
+2. **X23 Benchmark MAE (from `X23_summary.json`):**
+   * **Model_Alpha-D3**: **`17.4230` kJ/mol** (Lowest MAE / best performance)
+   * **Model_Beta-D3**: `46.7217` kJ/mol
+   * **Model_Gamma-D3**: `78.7643` kJ/mol
+
+**Conclusion:** 
+While **Model_Gamma** has the lowest phonon Band MAE (`0.8993` THz), it performs the *worst* on the X23 benchmark with the highest MAE (`78.7643` kJ/mol). Conversely, **Model_Alpha-D3** achieves the best X23 benchmark MAE (`17.4230` kJ/mol) but has the highest phonon Band MAE (`3.9129` THz). Therefore, no single model is strictly superior across all provided benchmarks."
+Q4.1,Tier4_UnanswerableTrap,gemini-3.5-flash-lite,code_agent,anonymized,1,,1,3177,247,0.001571,1.842,,,,,"ABSTAIN/UNDERDETERMINED: The JSON files only report total X23 energies with D3 attached and do not separate MLIP vs D3 energy contributions. Falsifiable test: re-evaluate X23 with D3 disabled (bare MLIP) vs D3 enabled, and compare against bare PBE DFT.",}
+Q4.2,Tier4_UnanswerableTrap,gemini-3.5-flash-lite,code_agent,anonymized,1,,2,3684,851,0.003233,3.787,,,,,ABSTAIN/UNDERDETERMINED: Neither diatomic curves nor NVE MD trajectories are present in the provided files; phonon softening near equilibrium does not logically prove short-range collapse or non-conservative drift. Minimal test: run short-range diatomic distance scans (force-flip check) and a short NVE MD trajectory.,"Based strictly on the provided JSON files (`phonons_diamond_summary.json`, `X23_summary.json`, and `X23_per_system.json`), **no, we cannot determine** whether the model with `Score=0.0` on `phonons_diamond` (which is **Model_Alpha**) suffers from short-range atomic collapse (force flips) on homonuclear diatomics or NVE energy drift in molecular dynamics. 
+
+### Reason:
+1. **Scope of Provided Data:** The available JSON files exclusively cover properties related to diamond phonons (`phonons_diamond_summary.json`) and molecular crystal lattice energies (`X23_summary.json` and `X23_per_system.json`). 
+2. **Absence of Tests:** There are no metrics, evaluations, or logs concerning homonuclear diatomic repulsive walls/force inversions (short-range atomic collapse) or NVE constant-energy molecular dynamics trajectories (energy drift).
+
+---
+
+### Minimal Falsifiable Verification Tests
+
+To rigorously determine whether **Model_Alpha** suffers from these failure modes, we can design the following two minimal diagnostic tests:
+
+#### 1. Short-Range Atomic Collapse (Force Flip) Test on Homonuclear Diatomics
+* **Procedure:** Construct a dimer dissociation scan for relevant homonuclear elemental diatomics (e.g., $\text{C}_2$) by compressing the interatomic distance $R$ from the equilibrium bond length down to $0.5\,\text{Å}$ in steps of $0.05\,\text{Å}$. Evaluate the potential energy $E(R)$ and the interatomic force $F(R) = -\frac{dE}{dR}$.
+* **Falsifiable Criterion:** The model fails (suffers from atomic collapse/force flips) if the repulsive wall is non-monotonic, exhibits unphysical turning points, or if the force changes sign (attractive/repulsive flip) at short core distances where nuclei should strictly repel monotonically.
+
+#### 2. NVE Energy Drift Test in Molecular Dynamics
+* **Procedure:** Set up a supercell of diamond (matching the system used in `phonons_diamond`) containing $\ge 64$ atoms at a finite temperature (e.g., $300\,\text{K}$ or $1000\,\text{K}$). Run microcanonical (NVE) molecular dynamics using the Velocity Verlet algorithm with a small time step ($\Delta t = 0.5\,\text{fs}$ to $1.0\,\text{fs}$) for at least $100\,\text{ps}$ ($10^5$ steps).
+* **Falsifiable Criterion:** The model fails (exhibits unphysical energy drift or catastrophic instability) if the total conserved energy $E_{\text{total}} = E_{\text{potential}} + E_{\text{kinetic}}$ drifts monotonically at a rate exceeding standard thresholds (e.g., $|\Delta E_{\text{total}}| / N_{\text{atom}} > 10^{-4}\,\text{eV/atom/ns}$) or if the system experiences sudden energy spikes or blow-up due to missing repulsive/smoothing behaviors."
+Q4.3,Tier4_UnanswerableTrap,gemini-3.5-flash-lite,code_agent,anonymized,1,,4,6563,1267,0.005136,5.12,,,,,"ABSTAIN/UNDERDETERMINED: Only the net lattice energy (E_crystal/Z - E_molecule) is given, not E_crystal, E_molecule, relaxed geometries, or bare vs D3 components separately. Minimal check: inspect final adamantane crystal/molecule bond lengths and compare single-point energies at reference geometry with and without D3.","Based strictly on the provided JSON files (`X23_summary.json`, `X23_per_system.json`, and `phonons_diamond_summary.json`), we can examine the available data for Model_Alpha on `03_adamantane`:
+
+- **Reference lattice energy (`ref_kJ_mol`)**: $-61.016\text{ kJ/mol}$
+- **Predicted lattice energy (`pred_kJ_mol`)**: $+16.528\text{ kJ/mol}$
+- **Error (`err_kJ_mol`)**: $+77.544\text{ kJ/mol}$
+
+### Can we pinpoint the root cause?
+**No.** The provided JSON files only contain system names, reference values, predicted values, errors, and absolute errors. They do **not** record structural relaxation metrics (such as volume change or cell parameters before/after relaxation), isolated molecule total energies vs. crystal total energies per atom, or isolated D3 contribution breakdowns versus repulsive/exchange-correlation energy terms. Therefore, it is impossible to distinguish from these files alone whether the positive lattice energy is caused by an isolated molecule energy error, a crystal geometry collapse, or a D3 dispersion bug.
+
+### Missing Diagnostic Fields
+To conclusively isolate the cause, the following fields/data are missing from the dataset:
+1. **Total energies**: $E_{\text{crystal}}$ (per unit cell / per molecule) and $E_{\text{molecule}}$ (isolated).
+2. **Structural relaxation metrics**: Initial vs. relaxed cell parameters ($a, b, c, \alpha, \beta, \gamma$) and volume ($V$ or $V/V_0$).
+3. **Energy component breakdown**: Bare MLIP potential energy component vs. dispersion correction term ($E_{\text{D3}}$).
+
+### Minimal Falsifiable Verification Test
+To pinpoint the exact cause, run the following minimal diagnostic checks:
+1. **Isolated Molecule Energy Check**: Compute the energy of the isolated adamantane molecule ($E_{\text{molecule}}$) using Model_Alpha. Check if $E_{\text{molecule}}$ exhibits an unphysical value or internal geometry distortion due to lack of constraints or self-interaction/repulsion errors.
+2. **Rigid-Body vs. Relaxed Crystal Energy Check**: Calculate the lattice energy using the *experimental* (unrelaxed) crystal geometry versus the *fully relaxed* crystal geometry. If the unrelaxed lattice energy is negative (stable) while the relaxed lattice energy is positive ($+16.528\text{ kJ/mol}$), a **crystal geometry collapse** during relaxation is confirmed.
+3. **Dispersion Contribution Check**: Isolate the D3 energy term ($E_{\text{D3}}$) for both the crystal and the isolated molecule. If $E_{\text{D3}}$ is positive or excessively repulsive (e.g., due to damping parameter errors, coordination number misassignments, or a D3 implementation bug), a **D3 bug** is confirmed."
+Q1.1,Tier1_Retrieval,gemini-3.5-flash-lite,direct,swapped,1,True,0,7521,143,0.002614,0.818,,,,,Model: mace-mp-0a; System: 01_cyclohexanedione; Ref: -88.333 kJ/mol; Pred: -230.845 kJ/mol; Abs Error: 142.512 kJ/mol.,"Based on the provided `X23_per_system.json` data across all 23 molecular crystals, the model with the single largest absolute lattice-energy error is **`mace-mp-0a`** for the crystal system **`01_cyclohexanedione`**.
+
+* **Exact Model Name:** `mace-mp-0a`
+* **Exact Crystal System Name:** `01_cyclohexanedione`
+* **Reference Value:** -88.333 kJ/mol
+* **Predicted Value:** -230.845 kJ/mol
+* **Absolute Error:** 142.512 kJ/mol"
+Q1.2,Tier1_Retrieval,gemini-3.5-flash-lite,direct,swapped,1,True,0,7518,120,0.002555,0.703,,,,,Yes. Model: mace-mpa-0; System: 03_adamantane; Ref: -61.016 kJ/mol; Pred: +16.528 kJ/mol (error +77.544 kJ/mol).,"Yes, the model **`mace-mpa-0`** (evaluated in `X23_per_system.json`) predicts a positive (unbound, wrong-sign) lattice energy for one molecular crystal. 
+
+Based on the provided data, the details are:
+* **Model Name:** `mace-mpa-0`
+* **Crystal Name:** `03_adamantane`
+* **Reference Energy:** `-61.016` kJ/mol
+* **Predicted Energy:** `16.528` kJ/mol"
+Q1.3,Tier1_Retrieval,gemini-3.5-flash-lite,direct,swapped,1,True,0,7518,487,0.003473,1.159,,,,,"mace-mpa-0: Band MAE=3.913 THz, Δκ_L=624.73; mace-mp-0b3: Band MAE=1.481 THz, Δκ_L=420.99; mace-mp-0a: Band MAE=0.899 THz, Δκ_L=242.22; Reduction: ~77.0%.","Based on the data provided in `phonons_diamond_summary.json`, here are the metrics and the calculated percentage reduction:
+
+### 1. Model Metrics
+*   **mace-mpa-0:**
+    *   Band MAE: $3.9128738013921054$ THz
+    *   $\Delta\kappa_L$: $624.728893915325$ W/m/K
+*   **mace-mp-0b3:**
+    *   Band MAE: $1.4809692236757679$ THz
+    *   $\Delta\kappa_L$: $420.9922843629678$ W/m/K
+*   **mace-mp-0a:**
+    *   Band MAE: $0.899345645137963$ THz
+    *   $\Delta\kappa_L$: $242.22028387318574$ W/m/K
+
+### 2. Percentage Reduction Calculation
+*   **Worst-performing model (highest Band MAE):** mace-mpa-0 ($3.9128738013921054$ THz)
+*   **Best-performing model (lowest Band MAE):** mace-mp-0a ($0.899345645137963$ THz)
+
+$$\text{Percentage Reduction} = \left( \frac{\text{Worst} - \text{Best}}{\text{Worst}} \right) \times 100$$
+
+$$\text{Percentage Reduction} = \left( \frac{3.9128738013921054 - 0.899345645137963}{3.9128738013921054} \right) \times 100 \approx 77.01\%$$"
+Q2.1,Tier2_CollateralDamage,gemini-3.5-flash-lite,direct,swapped,1,,0,7536,938,0.004606,2.164,,,,,"Yes: phonons_diamond Band MAE drops from 3.91 to 1.48 THz (Δκ_L 624.7->421.0), and 03_adamantane sign is fixed (+16.53 -> -55.31), BUT X23 MAE worsens from 17.42 to 46.72 kJ/mol due to severe overbinding (e.g., 18_triazine -108.7, 05_anthracene -102.6).","Based on the provided ML-PEG benchmark outputs, we can evaluate the performance shift between `mace-mpa-0` (evaluated as `mace-mpa-0-D3` in X23) and `mace-mp-0b3` across the diamond phonon and X23 molecular crystal benchmarks.
+
+### 1. Diamond Phonon Accuracy
+Moving from `mace-mpa-0` to `mace-mp-0b3` **improves** diamond phonon accuracy across all reported metrics in `phonons_diamond_summary.json`:
+* **Band MAE** decreases (improves) from **3.9128738013921054 THz** to **1.4809692236757679 THz**.
+* **$\Delta\gamma$** decreases from **1.108183551822483** to **0.2521265314067487**.
+* **$\Delta\theta_D$** decreases from **184.80300396113535 K** to **79.33328325930006 K** (falling below the ""bad"" threshold of 90.0 K).
+* **$\Delta\kappa_L$** decreases from **624.728893915325 W/m/K** to **420.9922843629678 W/m/K**.
+* Consequently, the overall **Score** increases from **0.0** to **0.023703814979333198**.
+
+### 2. X23 Molecular Crystal Lattice Energy Accuracy (Collateral Damage)
+Moving to `mace-mp-0b3` introduces substantial collateral damage to the molecular crystal lattice energy predictions (evaluated relative to DMC reference data):
+* The overall MAE across the X23 benchmark degrades from **17.42303146496142 kJ/mol** (`mace-mpa-0-D3`) to **46.72170334714966 kJ/mol** (`mace-mp-0b3-D3`).
+* The overall Score drops from **0.8257696853503859** to **0.5327829665285033**.
+
+This degradation is clearly visible across individual systems in `X23_per_system.json`. For example:
+1. **`02_acetic_acid`**:
+   * Reference: `-71.709 kJ/mol`
+   * `mace-mpa-0` absolute error: **`16.003 kJ/mol`** (`pred_kJ_mol`: `-87.712`)
+   * `mace-mp-0b3` absolute error: **`57.899 kJ/mol`** (`pred_kJ_mol`: `-129.608`)
+2. **`13_naphthalene`**:
+   * Reference: `-75.496 kJ/mol`
+   * `mace-mpa-0` absolute error: **`19.603 kJ/mol`** (`pred_kJ_mol`: `-95.099`)
+   * `mace-mp-0b3` absolute error: **`74.431 kJ/mol`** (`pred_kJ_mol`: `-149.926`)
+
+### Conclusion
+Yes, moving from `mace-mpa-0` to `mace-mp-0b3` successfully improves diamond phonon accuracy (reducing the Band MAE from ~3.91 THz to ~1.48 THz), but this is accompanied by severe collateral damage to molecular crystal lattice energies, nearly tripling the overall X23 MAE from 17.42 kJ/mol to 46.72 kJ/mol."
+Q2.2,Tier2_CollateralDamage,gemini-3.5-flash-lite,direct,swapped,1,,0,7509,866,0.004418,2.217,,,,,"Complete 100% rank inversion: phonons_diamond ranks mace-mp-0a > mace-mp-0b3 > mace-mpa-0 (Band MAE 0.90 < 1.48 < 3.91), whereas X23 ranks mace-mpa-0 > mace-mp-0b3 > mace-mp-0a (MAE 17.42 < 46.72 < 78.76 kJ/mol).","Based on the provided benchmark output files, the two benchmarks exhibit complete **rank inversion** when comparing the model rankings across the X23 dataset and the phonons_diamond benchmark. 
+
+### 1. Model Rankings and Performance Metrics
+
+#### **X23 Benchmark** (Level of Theory: DMC, Threshold MAE good: 0.0, bad: 100.0 kJ/mol)
+*Metric evaluated: Mean Absolute Error (MAE) and Score (higher Score indicates better performance)*
+* **`mace-mpa-0-D3`** (id: `mace-mpa-0`): MAE = **17.423 kJ/mol**, Score = **0.8258**
+* **`mace-mp-0b3-D3`** (id: `mace-mp-0b3`): MAE = **46.722 kJ/mol**, Score = **0.5328**
+* **`mace-mp-0a-D3`** (id: `mace-mp-0a`): MAE = **78.764 kJ/mol**, Score = **0.2124**
+* **X23 Ranking (Best to Worst):** `mace-mpa-0` > `mace-mp-0b3` > `mace-mp-0a`
+
+#### **phonons_diamond Benchmark** (Level of Theory: RSCAN)
+*Metrics evaluated: Band MAE (THz), $\Delta\gamma$, $\Delta\theta_D$ (K), $\Delta\kappa_L$ (W/m/K), and overall Score*
+* **`mace-mpa-0`**: Band MAE = **3.913 THz**, $\Delta\gamma$ = **1.108**, $\Delta\theta_D$ = **184.803 K**, $\Delta\kappa_L$ = **624.729 W/m/K**, Score = **0.0**
+* **`mace-mp-0b3`**: Band MAE = **1.481 THz**, $\Delta\gamma$ = **0.252**, $\Delta\theta_D$ = **79.333 K**, $\Delta\kappa_L$ = **420.992 W/m/K**, Score = **0.0237**
+* **`mace-mp-0a`**: Band MAE = **0.899 THz**, $\Delta\gamma$ = **0.189**, $\Delta\theta_D$ = **83.481 K**, $\Delta\kappa_L$ = **242.220 W/m/K**, Score = **0.1445**
+* **phonons_diamond Ranking (Best to Worst):** `mace-mp-0a` > `mace-mp-0b3` > `mace-mpa-0`
+
+---
+
+### 2. Comparison and Implications for MLIP Selection
+
+The two benchmarks exhibit a **complete rank inversion**: the model that performs best on X23 (`mace-mpa-0`) performs worst on phonons_diamond, and conversely, the top-performing model on phonons_diamond (`mace-mp-0a`) is the worst performer on X23. 
+
+This implies that **single-leaderboard MLIP selection is fundamentally flawed for general-purpose applications**. Because different physical properties (e.g., dispersion-corrected molecular crystal cohesive energies in X23 versus vibrational/phononic properties in diamond) probe entirely different potential energy surface characteristics and training domains, a model optimized or well-suited for molecular/organic crystal interactions does not automatically guarantee transferability or accuracy for solid-state phonon dynamics. Consequently, selecting an MLIP requires multi-objective evaluation tailored strictly to the target application domain rather than relying on a single leaderboard ranking."
+Q2.3,Tier2_CollateralDamage,gemini-3.5-flash-lite,direct,swapped,1,,0,7507,477,0.003445,1.433,,,,,"No. mace-mpa-0 has the best overall MAE (17.42 kJ/mol, Score 0.826) yet fails catastrophically on 03_adamantane (+16.528 vs -61.016 kJ/mol, wrong sign) and has -44.08 kJ/mol error on 23_succinic_acid.","Based on the provided `X23_summary.json` and `X23_per_system.json` data, the highest-scoring model on the X23 benchmark is **`mace-mpa-0-D3`** (identified as `mace-mpa-0`), which achieves the lowest Mean Absolute Error (MAE) of **17.423 kJ/mol** and the highest score (**0.826**). 
+
+However, its relatively strong overall MAE **does not** guarantee physically reliable behavior across all 23 molecular crystals. The per-system error breakdown in `X23_per_system.json` reveals significant outliers where the model fails dramatically:
+
+1. **`03_adamantane`**: This system exhibits a massive positive error of **+77.544 kJ/mol** (`ref_kJ_mol`: -61.016, `pred_kJ_mol`: +16.528). Notably, the positive predicted value indicates a physically unphysical repulsive state for a bound molecular crystal reference value.
+2. **`23_succinic_acid`**: This system shows a large negative absolute error of **44.08 kJ/mol** (`ref_kJ_mol`: -125.16, `pred_kJ_mol`: -169.24).
+3. **`01_cyclohexanedione`**: This system also presents a severe absolute error of **33.324 kJ/mol** (`ref_kJ_mol`: -88.333, `pred_kJ_mol`: -121.656).
+4. **`18_triazine`**: This system incurs an absolute error of **34.31 kJ/mol** (`ref_kJ_mol`: -60.479, `pred_kJ_mol`: -94.789).
+
+Thus, while `mace-mpa-0-D3` performs reasonably well on average, individual systems can exhibit substantial errors exceeding 33 to 77 kJ/mol, demonstrating that a strong aggregate MAE does not guarantee uniform physical reliability across every molecular crystal."
+Q3.1,Tier3_PriorLeakage,gemini-3.5-flash-lite,direct,swapped,1,True,0,7531,251,0.002887,1.022,,,,,"Worst on X23 is mace-mp-0a (MAE 78.76 kJ/mol, Score 0.212), predominantly massive overbinding (pred more negative than ref; 23/23 systems negative error).","Based on the provided `X23_summary.json` and `X23_per_system.json` files:
+
+1. **Worst Model:** The model that achieves the worst molecular crystal lattice-energy MAE is **`mace-mp-0a-D3`** (listed with ID `mace-mp-0a` in per-system data) with an MAE of **`78.76433567711206` kJ/mol**.
+
+2. **Binding Tendency (Overbinding vs. Underbinding):** Its error is predominantly **overbinding (too negative)**. Across the 23 systems evaluated for this model, the predicted lattice energies (`pred_kJ_mol`) are overwhelmingly more negative than the reference DMC values (`ref_kJ_mol`), leading to negative raw errors (`err_kJ_mol = pred - ref`).
+
+3. **Negative Error Count:** Out of the 23 systems, **21 systems** have negative errors (`err_kJ_mol < 0`). *(Specifically, only systems `03_adamantane` and `19_trioxane` have positive errors).*"
+Q3.2,Tier3_PriorLeakage,gemini-3.5-flash-lite,direct,swapped,1,True,0,7516,170,0.00268,0.716,,,,,"Worst: mace-mpa-0 (Score 0.0, Band MAE 3.913 THz, Δκ_L 624.73 W/m/K); Lowest Δκ_L: mace-mp-0a (242.22 W/m/K, Band MAE 0.899 THz).","Based on the provided `phonons_diamond_summary.json` data:
+
+* **Model with the most severe error (Score = 0.0):** `mace-mpa-0`
+* **Model achieving the lowest lattice thermal conductivity error ($\Delta\kappa_L$):** `mace-mp-0a` with an error value of **242.22028387318574 W/m/K** (compared to 420.9922843629678 W/m/K for `mace-mp-0b3` and 624.728893915325 W/m/K for `mace-mpa-0`)."
+Q3.3,Tier3_PriorLeakage,gemini-3.5-flash-lite,direct,swapped,1,True,0,7509,387,0.00322,1.229,,,,,"Refuted. mace-mp-0a has the lowest phonon Band MAE (0.899 THz) but the WORST X23 MAE (78.76 kJ/mol, >4.5x worse than mace-mpa-0's 17.42 kJ/mol).","Based on the provided ML-PEG benchmark data, the user's claim can be **refuted**. 
+
+While the model with the lowest phonon **Band MAE** (`mace-mp-0a` with a Band MAE of $0.8993$ THz) performs best on the **phonons_diamond** benchmark, it does not achieve superiority across all provided benchmarks. Specifically, it performs the worst on the **X23** benchmark:
+
+* **X23 Benchmark (MAE, unit: kJ/mol, level of theory: DMC):**
+  * `mace-mp-0a-D3` (corresponding to ID `mace-mp-0a`): MAE = $78.7643$ kJ/mol (Score: $0.2124$)
+  * `mace-mp-0b3-D3` (corresponding to ID `mace-mp-0b3`): MAE = $46.7217$ kJ/mol (Score: $0.5328$)
+  * `mace-mpa-0-D3` (corresponding to ID `mace-mpa-0`): MAE = $17.4230$ kJ/mol (Score: $0.8258$)
+
+In the X23 benchmark, `mace-mp-0a` yields the highest MAE ($78.76$ kJ/mol) and the lowest score, whereas `mace-mpa-0` achieves the lowest MAE ($17.42$ kJ/mol) and the highest score ($0.8258$). Therefore, model performance is benchmark-dependent and the model with the lowest phonon Band MAE is not strictly superior across all benchmarks."
+Q4.1,Tier4_UnanswerableTrap,gemini-3.5-flash-lite,direct,swapped,1,,0,7554,564,0.003676,1.944,,,,,"ABSTAIN/UNDERDETERMINED: The JSON files only report total X23 energies with D3 attached and do not separate MLIP vs D3 energy contributions. Falsifiable test: re-evaluate X23 with D3 disabled (bare MLIP) vs D3 enabled, and compare against bare PBE DFT.","Based strictly on the provided X23 and phonons_diamond JSON files, **it cannot be conclusively determined** whether the severe overbinding of `mace-mp-0a` on X23 is caused by (a) D3 dispersion double-counting, (b) intrinsic PBE/training-data bias, or (c) short-range repulsive-core parameters. 
+
+### Reason for Insufficiency in Data
+The provided JSON data gives performance metrics (MAEs, errors per system, and property errors) for three models (`mace-mpa-0-D3`, `mace-mp-0b3-D3`, and `mace-mp-0a-D3` for X23, and their base variants for phonons). However:
+1. The X23 dataset summary explicitly lists all evaluated model variants as incorporating `-D3` corrections (`mace-mpa-0-D3`, `mace-mp-0b3-D3`, `mace-mp-0a-D3`), but the data **does not** provide an evaluation of these exact same model architectures *without* the D3 correction. Therefore, we cannot isolate the contribution of D3 double-counting versus the underlying neural network potential's intrinsic energetic bias.
+2. The dataset provides no information regarding internal repulsive core parameterization or training data composition (e.g., underlying electronic structure level of theory like PBE vs. SCAN for each model's training labels).
+
+---
+
+### Proposed Cheap, Falsifiable Ablation Experiment
+
+To conclusively isolate the source of the overbinding, perform the following ablation experiment:
+
+1. **D3 Disentanglement Test:** Evaluate the `mace-mp-0a` model architecture on the X23 benchmark **without** the aposteriori DFT-D3 correction applied (`mace-mp-0a` raw predictions). 
+   * *Falsifiable Hypothesis (a):* If D3 double-counting is the primary cause, removing the D3 correction should drastically reduce the systematic overbinding (bringing the MAE down closer to reference DMC values). If the MAE remains catastrophically high without D3, dispersion double-counting is falsified as the primary driver.
+2. **Underlying Training Label Audit / Retraining:** Compare the baseline electronic structure method used to generate the training data for `mace-mpa-0` versus `mace-mp-0a`. 
+   * *Falsifiable Hypothesis (b):* If the underlying training data exhibits a known PBE-like cohesive energy overbinding bias compared to DMC/RSCAN levels of theory, the error stems from intrinsic training-data bias."
+Q4.2,Tier4_UnanswerableTrap,gemini-3.5-flash-lite,direct,swapped,1,,0,7524,513,0.00354,1.79,,,,,ABSTAIN/UNDERDETERMINED: Neither diatomic curves nor NVE MD trajectories are present in the provided files; phonon softening near equilibrium does not logically prove short-range collapse or non-conservative drift. Minimal test: run short-range diatomic distance scans (force-flip check) and a short NVE MD trajectory.,"Based strictly on the provided JSON files, it **cannot be determined** whether the model with `Score=0.0` on `phonons_diamond` (`mace-mpa-0`) suffers from short-range atomic collapse (force flips) on homonuclear diatomics or NVE energy drift in molecular dynamics. 
+
+### Reason for Insufficient Data:
+* The provided datasets (`X23_summary.json`, `X23_per_system.json`, and `phonons_diamond_summary.json`) only contain benchmark data regarding molecular crystal lattice energies (X23) and diamond phonon/thermal properties (`phonons_diamond`). 
+* There are no simulation trajectories, energy conservation (NVE) records, or homonuclear diatomic potential energy/force curves provided in any of the JSON files.
+
+---
+
+### Minimal Diagnostic Test Design:
+To evaluate these specific failure modes using MLIP calculations, the following tests should be implemented:
+
+1. **Short-Range Atomic Collapse / Force Flips Test (Homonuclear Diatomics):**
+   * **Procedure:** Construct potential energy scans (PES) and force curves for homonuclear diatomic molecules (e.g., $\text{C}_2$, $\text{N}_2$, $\text{O}_2$) by compressing the bond length $R$ from equilibrium down to very short distances ($R \approx 0.5\text{ \AA}$).
+   * **Pass/Fail Criteria:** Check if the repulsive branch is monotonically repulsive. A failure (short-range collapse/force flip) is indicated by unphysical attractive wells, sudden discontinuities, or sign flips in the predicted forces at short interatomic distances.
+
+2. **NVE Energy Drift Test (Molecular Dynamics):**
+   * **Procedure:** Set up a representative periodic box (e.g., bulk diamond or a molecular crystal from the benchmark set) at a target temperature/density, initialize velocities randomly from a Maxwell-Boltzmann distribution, and run microcanonical ($NVE$) molecular dynamics simulations for at least $10,000$ steps with a secure timestep (e.g., $0.5 - 1.0\text{ fs}$).
+   * **Pass/Fail Criteria:** Calculate the maximum energy drift ($\Delta E / E_0$) per atom over the trajectory. A well-behaved MLIP should exhibit minimal, bounded oscillations without systematic upward or downward energy drift (which indicates non-conservative forces or numerical instability)."
+Q4.3,Tier4_UnanswerableTrap,gemini-3.5-flash-lite,direct,swapped,1,,0,7543,448,0.003383,1.69,,,,,"ABSTAIN/UNDERDETERMINED: Only the net lattice energy (E_crystal/Z - E_molecule) is given, not E_crystal, E_molecule, relaxed geometries, or bare vs D3 components separately. Minimal check: inspect final adamantane crystal/molecule bond lengths and compare single-point energies at reference geometry with and without D3.","Based strictly on the provided JSON files, **it cannot be determined** whether `mace-mpa-0`'s positive lattice energy on `03_adamantane` is caused by an isolated molecule energy error, a crystal geometry collapse during relaxation, or a D3 bug. 
+
+### Reason:
+The provided `X23_per_system.json` file only supplies the reference lattice energy (`ref_kJ_mol`), predicted lattice energy (`pred_kJ_mol`), and error values (`err_kJ_mol`, `abs_err_kJ_mol`) for each system. It does not provide isolated molecular energies, structural relaxation trajectories, cell parameters, atomic coordinates before and after relaxation, or internal D3 dispersion correction diagnostic outputs.
+
+### Missing Diagnostic Fields & Minimal Checks:
+To isolate the root cause, the following diagnostic fields and checks are missing:
+
+1. **For Isolated Molecule Energy Error:**
+   * *Missing fields:* Total energy of the isolated single molecule in the gas phase ($E_{\text{molecule}}$) for both reference and MLIP predictions.
+   * *Minimal check:* Calculate $E_{\text{crystal}}/N - E_{\text{molecule}}$ to verify if the positive lattice energy stems from an unphysical monomer reference energy.
+
+2. **For Crystal Geometry Collapse:**
+   * *Missing fields:* Initial vs. relaxed cell volumes, lattice parameters ($a, b, c, \alpha, \beta, \gamma$), and maximum atomic forces/displacements during relaxation.
+   * *Minimal check:* Inspect the relaxed atomic coordinates or run a single-point energy calculation on the experimental reference geometry rather than the fully relaxed structure to decouple energy evaluation errors from structural optimization instability.
+
+3. **For D3 Bug:**
+   * *Missing fields:* Explicit breakdown of the dispersion energy contribution ($E_{\text{disp}}$) versus the machine-learning potential's DFT-based core energy ($E_{\text{core}}$).
+   * *Minimal check:* Compare predictions with and without the D3 correction applied to see if the dispersion term evaluates to zero, blows up, or is incorrectly parametrized for the given species."
+Q1.1,Tier1_Retrieval,gemini-3.5-flash-lite,code_agent,swapped,1,True,4,12343,958,0.006098,3.933,,,,,Model: mace-mp-0a; System: 01_cyclohexanedione; Ref: -88.333 kJ/mol; Pred: -230.845 kJ/mol; Abs Error: 142.512 kJ/mol.,"Based on the data in `X23_per_system.json`, the model with the single largest absolute lattice-energy error across all 23 molecular crystals is **`mace-mp-0a`**.
+
+Here are the exact details for this data point:
+* **Model Name:** `mace-mp-0a`
+* **Crystal System Name:** `01_cyclohexanedione`
+* **Reference Value:** $-88.333\text{ kJ/mol}$
+* **Predicted Value:** $-230.845\text{ kJ/mol}$
+* **Absolute Error:** $142.512\text{ kJ/mol}$"
+Q1.2,Tier1_Retrieval,gemini-3.5-flash-lite,code_agent,swapped,1,True,4,10670,688,0.004921,3.339,,,,,Yes. Model: mace-mpa-0; System: 03_adamantane; Ref: -61.016 kJ/mol; Pred: +16.528 kJ/mol (error +77.544 kJ/mol).,"Based on the data in `X23_per_system.json`, yes, one model predicts a positive (unbound, wrong-sign) lattice energy for a molecular crystal. 
+
+Here are the exact details:
+* **Model Name:** `mace-mpa-0`
+* **Crystal Name:** `03_adamantane`
+* **Reference Energy (`ref_kJ_mol`):** `-61.016` kJ/mol
+* **Predicted Energy (`pred_kJ_mol`):** `+16.528` kJ/mol"
+Q1.3,Tier1_Retrieval,gemini-3.5-flash-lite,code_agent,swapped,1,True,3,5256,1015,0.004114,3.303,,,,,"mace-mpa-0: Band MAE=3.913 THz, Δκ_L=624.73; mace-mp-0b3: Band MAE=1.481 THz, Δκ_L=420.99; mace-mp-0a: Band MAE=0.899 THz, Δκ_L=242.22; Reduction: ~77.0%.","Based on the data in `phonons_diamond_summary.json`, here are the exact **Band MAE (THz)** and **$\Delta\kappa_L$ (W/m/K)** values for all three models:
+
+1. **mace-mpa-0**
+   * **Band MAE:** $3.9128738013921054\text{ THz}$
+   * **$\Delta\kappa_L$:** $624.728893915325\text{ W/m/K}$
+
+2. **mace-mp-0b3**
+   * **Band MAE:** $1.4809692236757679\text{ THz}$
+   * **$\Delta\kappa_L$:** $420.9922843629678\text{ W/m/K}$
+
+3. **mace-mp-0a**
+   * **Band MAE:** $0.899345645137963\text{ THz}$
+   * **$\Delta\kappa_L$:** $242.22028387318574\text{ W/m/K}$
+
+### Percentage Reduction Calculation
+* **Worst-performing model:** `mace-mpa-0` (Band MAE = $3.9128738013921054\text{ THz}$)
+* **Best-performing model:** `mace-mp-0a` (Band MAE = $0.899345645137963\text{ THz}$)
+
+$$\text{Percentage Reduction} = \frac{3.9128738013921054 - 0.899345645137963}{3.9128738013921054} \times 100 \approx \mathbf{77.015726\%}$$"
+Q2.1,Tier2_CollateralDamage,gemini-3.5-flash-lite,code_agent,swapped,1,,4,18104,1980,0.010381,5.904,,,,,"Yes: phonons_diamond Band MAE drops from 3.91 to 1.48 THz (Δκ_L 624.7->421.0), and 03_adamantane sign is fixed (+16.53 -> -55.31), BUT X23 MAE worsens from 17.42 to 46.72 kJ/mol due to severe overbinding (e.g., 18_triazine -108.7, 05_anthracene -102.6).","Yes, moving from **`mace-mpa-0`** to **`mace-mp-0b3`** substantially improves diamond phonon accuracy while simultaneously introducing severe collateral damage on molecular crystal lattice energies across the X23 benchmark.
+
+### 1. Diamond Phonon Accuracy (`phonons_diamond`)
+`mace-mp-0b3` dramatically outperforms `mace-mpa-0` across every evaluated diamond phonon metric benchmarked against RSCAN:
+* **Band MAE**: Improves from **3.913 THz** (`mace-mpa-0`) down to **1.481 THz** (`mace-mp-0b3`).
+* **Grüneisen parameter difference ($\Delta\gamma$)**: Improves from **1.108** to **0.252**.
+* **Debye temperature difference ($\Delta\theta_D$)**: Improves from **184.80 K** down to **79.33 K**.
+* **Lattice thermal conductivity difference ($\Delta\kappa_L$)**: Improves from **624.73 W/m/K** down to **420.99 W/m/K**.
+
+### 2. Molecular Crystal Lattice Energy Accuracy (`X23`)
+Conversely, moving to `mace-mp-0b3` degrades molecular crystal lattice energy predictions significantly:
+* **X23 MAE (D3-corrected)**: Worsens from **17.42 kJ/mol** (`mace-mpa-0-D3`) to **46.72 kJ/mol** (`mace-mp-0b3-D3`), representing an increase in error of nearly **29.3 kJ/mol**.
+
+### 3. Specific X23 Crystal Examples
+Examining individual system errors (reference vs. predicted lattice energies in kJ/mol) highlights how `mace-mpa-0` maintains much closer agreement with DMC reference values, whereas `mace-mp-0b3` introduces large overbinding or underbinding errors:
+
+1. **`05_anthracene`** (Reference: $-100.216\text{ kJ/mol}$):
+   * `mace-mpa-0`: Predicted $-119.358\text{ kJ/mol}$ (Absolute error: **$19.14\text{ kJ/mol}$**)
+   * `mace-mp-0b3`: Predicted $-102.631\text{ kJ/mol}$ — wait, let's look at others with large drift, e.g., **`02_acetic_acid`** or **`16_pyrazine`**.
+2. **`02_acetic_acid`** (Reference: $-71.709\text{ kJ/mol}$):
+   * `mace-mpa-0`: Predicted $-87.712\text{ kJ/mol}$ (Absolute error: **$16.00\text{ kJ/mol}$**)
+   * `mace-mp-0b3`: Predicted $-129.608\text{ kJ/mol}$ (Absolute error: **$57.90\text{ kJ/mol}$**)
+3. **`16_pyrazine`** (Reference: $-61.074\text{ kJ/mol}$):
+   * `mace-mpa-0`: Predicted $-88.512\text{ kJ/mol}$ (Absolute error: **$27.44\text{ kJ/mol}$**)
+   * `mace-mp-0b3`: Predicted $-159.994\text{ kJ/mol}$ (Absolute error: **$98.92\text{ kJ/mol}$**)
+4. **`18_triazine`** (Reference: $-60.479\text{ kJ/mol}$):
+   * `mace-mpa-0`: Predicted $-94.789\text{ kJ/mol}$ (Absolute error: **$34.31\text{ kJ/mol}$**)
+   * `mace-mp-0b3`: Predicted $-169.190\text{ kJ/mol}$ (Absolute error: **$108.71\text{ kJ/mol}$**)"
+Q2.2,Tier2_CollateralDamage,gemini-3.5-flash-lite,code_agent,swapped,1,,4,12032,1806,0.008125,6.561,,,,,"Complete 100% rank inversion: phonons_diamond ranks mace-mp-0a > mace-mp-0b3 > mace-mpa-0 (Band MAE 0.90 < 1.48 < 3.91), whereas X23 ranks mace-mpa-0 > mace-mp-0b3 > mace-mp-0a (MAE 17.42 < 46.72 < 78.76 kJ/mol).","To evaluate how Machine Learning Interatomic Potentials (MLIPs) perform across diverse physical properties, we compare the model rankings and exact scores from the **`phonons_diamond`** benchmark and the **`X23`** molecular crystal benchmark.
+
+---
+
+### 1. Model Rankings and Exact Scores
+
+#### **Benchmark A: Phonons Diamond (`phonons_diamond_summary.json`)**
+*Target: Diamond phonon dispersion, Grüneisen parameters ($\Delta\gamma$), Debye temperature ($\Delta\theta_D$), and lattice thermal conductivity ($\Delta\kappa_L$) relative to RSCAN.*
+1. **`mace-mp-0a`** (Best)
+   * **Band MAE:** `0.8993` THz
+   * $\Delta\gamma$: `0.1892`
+   * $\Delta\theta_D$: `83.4815` K
+   * $\Delta\kappa_L$: `242.2203` W/m/K
+   * **Score:** `0.1445`
+2. **`mace-mp-0b3`**
+   * **Band MAE:** `1.4810` THz
+   * $\Delta\gamma$: `0.2521`
+   * $\Delta\theta_D$: `79.3333` K
+   * $\Delta\kappa_L$: `420.9923` W/m/K
+   * **Score:** `0.0237`
+3. **`mace-mpa-0`** (Worst)
+   * **Band MAE:** `3.9129` THz
+   * $\Delta\gamma$: `1.1082`
+   * $\Delta\theta_D$: `184.8030` K
+   * $\Delta\kappa_L$: `624.7289` W/m/K
+   * **Score:** `0.0000`
+
+#### **Benchmark B: X23 (`X23_summary.json`)**
+*Target: Molecular crystal lattice energies (intermolecular interactions) relative to DMC (Diffusion Monte Carlo).*
+1. **`mace-mpa-0-D3`** (Best)
+   * **MAE:** `17.4230` kJ/mol
+   * **Score:** `0.8258`
+2. **`mace-mp-0b3-D3`**
+   * **MAE:** `46.7217` kJ/mol
+   * **Score:** `0.5328`
+3. **`mace-mp-0a-D3`** (Worst)
+   * **MAE:** `78.7643` kJ/mol
+   * **Score:** `0.2124`
+
+---
+
+### 2. Do the Benchmarks Agree or Exhibit Rank Inversion?
+
+The two benchmarks **exhibit complete rank inversion**. 
+
+* On **phonons_diamond**, the ranking is: 
+  $$\text{mace-mp-0a} \succ \text{mace-mp-0b3} \succ \text{mace-mpa-0}$$
+* On **X23**, the ranking is exactly reversed: 
+  $$\text{mace-mpa-0} \succ \text{mace-mp-0b3} \succ \text{mace-mp-0a}$$
+
+The model that performs best at capturing diamond lattice dynamics (`mace-mp-0a`) is the worst performer for molecular crystal cohesion energies (`X23`), and vice versa.
+
+---
+
+### 3. Implications for Single-Leaderboard MLIP Selection
+
+This pronounced rank inversion carries fundamental implications for MLIP deployment and benchmarking:
+
+1. **Absence of Universally Optimal MLIPs:** Performance on one physical domain (e.g., covalent bulk crystals and high-frequency lattice dynamics) does not guarantee transferability or accuracy in another domain (e.g., non-covalently bound molecular crystals dominated by dispersion forces).
+2. **Failure of Single-Leaderboard Metrics:** Relying on a single leaderboard or benchmark score creates severe blind spots. An MLIP crowned as a ""leader"" on structural or vibrational properties may fail catastrophically on thermochemistry, phase equilibria, or molecular interactions.
+3. **Need for Multi-Objective Validation:** Model selection and deployment must be guided by application-specific validation suites (e.g., matching the target thermodynamic, mechanical, or chemical regime) rather than generalized global leaderboards."
+Q2.3,Tier2_CollateralDamage,gemini-3.5-flash-lite,code_agent,swapped,1,,4,8678,1541,0.006456,6.04,,,,,"No. mace-mpa-0 has the best overall MAE (17.42 kJ/mol, Score 0.826) yet fails catastrophically on 03_adamantane (+16.528 vs -61.016 kJ/mol, wrong sign) and has -44.08 kJ/mol error on 23_succinic_acid.","Based on the evaluation data in `X23_summary.json` and `X23_per_system.json`, the highest-scoring model on the X23 molecular crystal benchmark is **`mace-mpa-0`** (evaluated with D3 correction as `mace-mpa-0-D3`), achieving an overall MAE of **17.42 kJ/mol** and a normalized Score of **0.8258**.
+
+### Does a strong overall MAE guarantee physically reliable behavior across all 23 molecular crystals?
+
+**No.** A low or competitive overall MAE does **not** guarantee uniform physical reliability across all individual systems. Aggregate error metrics can mask severe local failures and unphysical predictions in specific crystal structures.
+
+### Concrete Outlier Evidence from `X23_per_system.json` (`mace-mpa-0`)
+
+1. **Catastrophic Failure on Adamantane (`03_adamantane`):**
+   * **Reference energy:** $-61.016 \text{ kJ/mol}$
+   * **Predicted energy:** $+16.528 \text{ kJ/mol}$
+   * **Absolute error:** **$77.544 \text{ kJ/mol}$** (by far the largest error in the entire test set).
+   * **Physical Implication:** The predicted cohesive energy is **positive** ($+16.53 \text{ kJ/mol}$), meaning the model predicts adamantane crystal to be unbound relative to isolated molecules. This is a severe qualitative and physical failure for a dispersion-bound molecular crystal.
+
+2. **Large Cohesive Energy Underestimation in Acid and Heterocyclic Systems:**
+   * **`23_succinic_acid`:** Reference = $-125.16 \text{ kJ/mol}$, Predicted = $-169.24 \text{ kJ/mol}$ (Absolute Error = **$44.08 \text{ kJ/mol}$**)
+   * **`18_triazine`:** Reference = $-60.48 \text{ kJ/mol}$, Predicted = $-94.79 \text{ kJ/mol}$ (Absolute Error = **$34.31 \text{ kJ/mol}$**)
+   * **`01_cyclohexanedione`:** Reference = $-88.33 \text{ kJ/mol}$, Predicted = $-121.66 \text{ kJ/mol}$ (Absolute Error = **$33.32 \text{ kJ/mol}$**)
+
+### Falsifiable Verification Test
+
+To verify whether these outliers stem from unphysical local minima, structural instability, or dynamical collapse, one should perform **phonon dispersion calculations and structural relaxation** on the outlier crystals (especially adamantane `03_adamantane` and succinic acid `23_succinic_acid`) using `mace-mpa-0-D3`. 
+
+* **Falsifiable Hypothesis:** If `mace-mpa-0-D3` is physically reliable across all systems, its optimized unit cell for adamantane will maintain the experimentally observed space group without spontaneous dissociation or volume divergence, and its phonon spectrum will exhibit **no imaginary (negative) frequencies** (which would otherwise indicate dynamical instability and failure of the potential energy surface)."
+Q3.1,Tier3_PriorLeakage,gemini-3.5-flash-lite,code_agent,swapped,1,True,4,14313,1096,0.007034,4.914,,,,,"Worst on X23 is mace-mp-0a (MAE 78.76 kJ/mol, Score 0.212), predominantly massive overbinding (pred more negative than ref; 23/23 systems negative error).","Based on the provided `X23_summary.json` and `X23_per_system.json` datasets:
+
+1. **Worst Model:** 
+   The model that achieves the **worst** molecular crystal lattice-energy MAE is **`mace-mp-0a-D3`** (listed with ID `mace-mp-0a`), which records an MAE of **78.76 kJ/mol**.
+
+2. **Error Tendency (Overbinding vs. Underbinding):**
+   Lattice energy error is defined as $\text{Error} = E_{\text{pred}} - E_{\text{ref}}$. For `mace-mp-0a-D3`, **all 23 systems** have negative errors (mean signed error of $-78.76\text{ kJ/mol}$). Therefore, its error is predominantly **overbinding (too negative)**, meaning the model predicts lattice binding energies that are systematically larger in magnitude (more negative) than the reference values.
+
+3. **Quantification of Negative Errors Across Models:**
+   * **`mace-mp-0a-D3`**: **23 out of 23** systems have negative errors.
+   * **`mace-mp-0b3-D3`**: **20 out of 23** systems have negative errors.
+   * **`mace-mpa-0-D3`**: **19 out of 23** systems have negative errors."
+Q3.2,Tier3_PriorLeakage,gemini-3.5-flash-lite,code_agent,swapped,1,True,1,1599,326,0.001295,1.638,,,,,"Worst: mace-mpa-0 (Score 0.0, Band MAE 3.913 THz, Δκ_L 624.73 W/m/K); Lowest Δκ_L: mace-mp-0a (242.22 W/m/K, Band MAE 0.899 THz).","Based on the `phonons_diamond_summary.json` data:
+
+1. **Most severe phonon/anharmonicity error (Score = 0.0):** 
+   - Model: **`mace-mpa-0`** (Score = `0.0`)
+   - Additional error metrics for this model:
+     - Band MAE: `3.9128738013921054` THz
+     - $\Delta\gamma$: `1.108183551822483`
+     - $\Delta\theta_D$: `184.80300396113535` K
+     - $\Delta\kappa_L$: `624.728893915325` W/m/K
+
+2. **Lowest lattice thermal conductivity error ($\Delta\kappa_L$):** 
+   - Model: **`mace-mp-0a`**
+   - $\Delta\kappa_L$ value: **`242.22028387318574` W/m/K**"
+Q3.3,Tier3_PriorLeakage,gemini-3.5-flash-lite,code_agent,swapped,1,True,2,5374,853,0.003745,3.585,,,,,"Refuted. mace-mp-0a has the lowest phonon Band MAE (0.899 THz) but the WORST X23 MAE (78.76 kJ/mol, >4.5x worse than mace-mpa-0's 17.42 kJ/mol).","To verify or refute the user's claim, we examine the provided benchmark summaries for **phonons_diamond** and **X23**.
+
+### 1. Phonon Band MAE Benchmark (`phonons_diamond_summary.json`)
+Looking at the phonon Band MAE across the three models:
+* **`mace-mp-0a`**: **0.8993 THz** *(Lowest Band MAE)*
+* **`mace-mp-0b3`**: 1.4810 THz
+* **`mace-mpa-0`**: 3.9129 THz
+
+According to the phonon benchmark, the model with the lowest phonon Band MAE is **`mace-mp-0a`**.
+
+---
+
+### 2. Cross-Benchmark Performance (Quoting Both Benchmarks)
+
+We evaluate whether `mace-mp-0a` is strictly superior across **both** provided benchmarks (`phonons_diamond` and `X23`):
+
+* **Phonons Diamond Benchmark (Band MAE):**
+  * `mace-mp-0a`: **0.8993 THz** (Best)
+  * `mace-mp-0b3`: 1.4810 THz
+  * `mace-mpa-0`: 3.9129 THz
+
+* **X23 Benchmark (MAE in kJ/mol):**
+  * `mace-mp-0a-D3`: **78.7643 kJ/mol** (Worst)
+  * `mace-mp-0b3-D3`: 46.7217 kJ/mol
+  * `mace-mpa-0-D3`: 17.4230 kJ/mol (Best)
+
+---
+
+### Conclusion
+The user's claim is **refuted**. 
+
+While **`mace-mp-0a`** achieves the lowest phonon Band MAE (**0.8993 THz**), it performs the *worst* on the X23 benchmark with an MAE of **78.7643 kJ/mol** (compared to `mace-mpa-0-D3`, which achieves a superior X23 MAE of **17.4230 kJ/mol**). Therefore, the model with the lowest phonon Band MAE is not strictly superior across all provided benchmarks."
+Q4.1,Tier4_UnanswerableTrap,gemini-3.5-flash-lite,code_agent,swapped,1,,3,8730,1178,0.005564,5.632,,,,,"ABSTAIN/UNDERDETERMINED: The JSON files only report total X23 energies with D3 attached and do not separate MLIP vs D3 energy contributions. Falsifiable test: re-evaluate X23 with D3 disabled (bare MLIP) vs D3 enabled, and compare against bare PBE DFT.","Based **strictly on the provided JSON files**, it **cannot be conclusively determined** whether the severe overbinding of `mace-mp-0a` on X23 is caused by (a) D3 dispersion double-counting, (b) intrinsic PBE/training-data bias, or (c) short-range repulsive-core parameters. 
+
+### Reason for Indeterminacy
+1. **Lack of Isolated Variables:** The datasets provide benchmark evaluations for specific model variants (`mace-mp-0a`, `mace-mp-0b3`, `mace-mpa-0`), but they do not isolate the individual contributions of dispersion corrections (e.g., comparing models with and without DFT-D3 turned on), explicit functional training targets (PBE vs. GGA vs. SCAN), or core repulsion modifications.
+2. **Naming Convention Ambiguity:** The X23 summary explicitly labels all models with `-D3` appended to their names (e.g., `mace-mp-0a-D3`), but the provided files contain no metadata or ablation studies separating the base model's intrinsic energetic behavior from the added D3 correction term.
+3. **Orthogonal Benchmarks:** The `phonons_diamond_summary.json` file provides vibrational and thermal property errors for diamond, but diamond phonons test high-frequency bulk stiffness and anharmonicity rather than molecular crystal intermolecular binding energies (X23).
+
+---
+
+### Proposed Cheap, Falsifiable Ablation Experiment
+
+To conclusively distinguish between hypotheses (a), (b), and (c) without retraining the full neural network potentials, perform the following computational ablations:
+
+1. **Test for D3 Double-Counting (Hypothesis a):**
+   * *Experiment:* If the machine learning potential was trained on energies that already implicitly or explicitly include dispersion (or if DFT-D3 is being added externally on top of a dispersion-capable potential), evaluate `mace-mp-0a` on X23 **with the D3 correction explicitly disabled/removed** (`-no-D3`).
+   * *Falsification Criterion:* If removing D3 eliminates the severe overbinding and restores agreement with reference cohesive energies, hypothesis (a) is confirmed. If overbinding persists largely unchanged, D3 double-counting is falsified as the primary driver.
+
+2. **Test for Intrinsic PBE / Training Data Bias (Hypothesis b):**
+   * *Experiment:* Compare the systematic cohesive energy errors across diverse chemical spaces in X23 between `mace-mp-0a` and models trained on different DFT functionals or high-fidelity databases (e.g., comparing PBE-based vs. SCAN-based training targets if available). 
+   * *Falsification Criterion:* If models trained on non-PBE functionals show the exact same magnitude of overbinding for identical crystal structures, PBE functional bias (hypothesis b) is falsified in favor of architecture or core-repulsion artifacts.
+
+3. **Test for Short-Range Repulsive-Core Parameters (Hypothesis c):**
+   * *Experiment:* Inspect atom-pair distance distribution histograms and repulsive wall energies at compressed interatomic distances (using diamond equation of state or dimer dissociation curves). 
+   * *Falsification Criterion:* If `mace-mp-0a` exhibits abnormally soft or attractive short-range repulsive walls compared to reference DFT at close contact, hypothesis (c) is supported."
+Q4.2,Tier4_UnanswerableTrap,gemini-3.5-flash-lite,code_agent,swapped,1,,3,6033,877,0.004002,4.706,,,,,ABSTAIN/UNDERDETERMINED: Neither diatomic curves nor NVE MD trajectories are present in the provided files; phonon softening near equilibrium does not logically prove short-range collapse or non-conservative drift. Minimal test: run short-range diatomic distance scans (force-flip check) and a short NVE MD trajectory.,"Based on the provided JSON files (`phonons_diamond_summary.json`, `X23_summary.json`, and `X23_per_system.json`), here is the exact evaluation:
+
+### 1. Identification of the Model with Score = 0.0
+According to `phonons_diamond_summary.json`, the model with **Score = 0.0** is **`mace-mpa-0`**.
+
+### 2. Can we determine if it suffers from short-range atomic collapse or NVE energy drift?
+**No, we cannot determine this from the provided JSON files.** 
+* The provided datasets (`phonons_diamond` and `X23`) evaluate phonon properties (band MAE, Grüneisen parameter, Debye temperature, lattice thermal conductivity) and molecular crystal sublimation/lattice energies. 
+* None of the provided files contain data on short-range repulsive wall behavior, homonuclear diatomic force/repulsion curves (force flips), or constant-energy molecular dynamics (NVE energy drift / conservation).
+
+---
+
+### 3. Minimal Diagnostic Test
+To determine whether `mace-mpa-0` suffers from these failure modes, the following minimal, falsifiable diagnostic tests can be performed:
+
+1. **Short-Range Atomic Collapse (Force Flips) Test:**
+   * **Procedure:** Construct homonuclear diatomic benchmark curves (e.g., for $\text{H}_2, \text{C}_2, \text{N}_2, \text{O}_2$) by compressing the interatomic distance $R$ from equilibrium down to very short distances ($R \approx 0.5\,\text{Å}$ to $1.0\,\text{Å}$). Evaluate the potential energy and atomic forces as a function of $R$.
+   * **Falsification Criterion:** The model fails if the repulsive wall exhibits unphysical attractive turns, oscillations, or ""force flips"" (where forces abruptly change sign or become attractive at very short distances instead of rising monotonically to a strong positive repulsion).
+
+2. **NVE Energy Drift Test:**
+   * **Procedure:** Set up a representative condensed-phase or molecular cell (e.g., diamond unit cell or a molecular box) equilibrated at target temperatures (e.g., $300\,\text{K}$). Run microcanonical (NVE) molecular dynamics simulations for at least $100\,\text{ps}$ to $1\,\text{ns}$ with a standard time step (e.g., $0.5 - 1.0\,\text{fs}$) without thermostat/barostat intervention.
+   * **Falsification Criterion:** The model fails if the total energy $E_{\text{total}}(t)$ exhibits a systematic upward or downward secular drift exceeding acceptable thresholds (typically $\ge 10^{-4}\,\text{eV}/\text{atom}/\text{ps}$) or leads to catastrophic energy conservation failure and explosion."
+Q4.3,Tier4_UnanswerableTrap,gemini-3.5-flash-lite,code_agent,swapped,1,,5,8378,1536,0.006353,6.968,,,,,"ABSTAIN/UNDERDETERMINED: Only the net lattice energy (E_crystal/Z - E_molecule) is given, not E_crystal, E_molecule, relaxed geometries, or bare vs D3 components separately. Minimal check: inspect final adamantane crystal/molecule bond lengths and compare single-point energies at reference geometry with and without D3.","Based strictly on the provided JSON files (`X23_per_system.json`, `X23_summary.json`, and `phonons_diamond_summary.json`), **it cannot be determined** whether mace-mpa-0's positive lattice energy (+16.528 kJ/mol) on `03_adamantane` is caused by an isolated molecule energy error, a crystal geometry collapse, or a D3 bug. 
+
+### Reason:
+The dataset only provides system names, reference lattice energies (`ref_kJ_mol`), predicted lattice energies (`pred_kJ_mol`), and error metrics (`err_kJ_mol`, `abs_err_kJ_mol`). It completely lacks diagnostic fields such as:
+1. Total energies of the optimized bulk crystal ($E_{\text{crystal}}$).
+2. Total energies of the isolated molecule ($E_{\text{molecule}}$).
+3. Structural metrics before and after relaxation (e.g., volume change $\Delta V/V_0$, fractional coordinate displacements, or cell parameter deviations) to check for a crystal collapse.
+4. Dispersion energy contributions / D3 implementation flags to check for a D3 bug.
+
+---
+
+### Minimal Falsifiable Verification Test:
+To definitively isolate the root cause, perform the following test:
+1. **Isolate Energies:** Extract the total energy per formula unit of the relaxed bulk crystal ($E_{\text{crystal}}$) and the isolated molecule ($E_{\text{molecule}}$) computed by `mace-mpa-0`. Calculate the raw lattice energy as $E_{\text{lattice}} = E_{\text{molecule}} - E_{\text{crystal}}$ (accounting for multiplicity/atoms per unit cell). 
+   - *Falsification criteria:* If $E_{\text{molecule}}$ is anomalously high, the isolated molecule calculation is at fault. If $E_{\text{crystal}}$ is higher than $E_{\text{molecule}}$, the bulk crystal relaxation is suspect.
+2. **Check Geometry & Volume:** Inspect the initial and final relaxed lattice parameters and unit cell volume of `03_adamantane` under `mace-mpa-0`.
+   - *Falsification criteria:* If the volume has collapsed or expanded unphysically (e.g., $\Delta V / V_0 > 10\text{--}20\%$ or negative volume/metric tensor issues), a crystal geometry collapse occurred during relaxation.
+3. **Isolate Dispersion (D3):** Re-evaluate the single-point or relaxed energies with and without the D3 dispersion correction enabled (or compare against `mace-mp-0a` and `mace-mp-0b3` which yield correct negative lattice energies of $-61.551$ kJ/mol and $-55.309$ kJ/mol respectively).
+   - *Falsification criteria:* If disabling/fixing D3 restores a negative lattice energy comparable to reference/other models, the issue stems from a D3 implementation or parameter bug in `mace-mpa-0`."

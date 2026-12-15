@@ -1,0 +1,399 @@
+{
+  "X23": {
+    "mace-mp-0a": {
+      "MAE_kJ_mol": 17.423,
+      "RMSE_kJ_mol": 24.322,
+      "P95_kJ_mol": 43.103,
+      "MaxAE_kJ_mol": 77.544,
+      "worst_system": "03_adamantane",
+      "wrong_sign_count": 1,
+      "wrong_sign_rate_pct": 4.35,
+      "wrong_sign_systems": [
+        "03_adamantane"
+      ],
+      "spearman_rho": 0.8182,
+      "kendall_tau": 0.6522
+    },
+    "mace-mp-0b3": {
+      "MAE_kJ_mol": 46.722,
+      "RMSE_kJ_mol": 56.286,
+      "P95_kJ_mol": 102.26,
+      "MaxAE_kJ_mol": 108.711,
+      "worst_system": "18_triazine",
+      "wrong_sign_count": 0,
+      "wrong_sign_rate_pct": 0.0,
+      "wrong_sign_systems": [],
+      "spearman_rho": 0.5949,
+      "kendall_tau": 0.4229
+    },
+    "mace-mpa-0": {
+      "MAE_kJ_mol": 78.764,
+      "RMSE_kJ_mol": 86.487,
+      "P95_kJ_mol": 133.978,
+      "MaxAE_kJ_mol": 142.512,
+      "worst_system": "01_cyclohexanedione",
+      "wrong_sign_count": 0,
+      "wrong_sign_rate_pct": 0.0,
+      "wrong_sign_systems": [],
+      "spearman_rho": 0.5455,
+      "kendall_tau": 0.4229
+    },
+    "mace-off-24-M": {
+      "MAE_kJ_mol": 8.972,
+      "RMSE_kJ_mol": 13.635,
+      "P95_kJ_mol": 26.731,
+      "MaxAE_kJ_mol": 41.443,
+      "worst_system": "07_co2",
+      "wrong_sign_count": 1,
+      "wrong_sign_rate_pct": 4.35,
+      "wrong_sign_systems": [
+        "07_co2"
+      ],
+      "spearman_rho": 0.9219,
+      "kendall_tau": 0.7945
+    }
+  },
+  "DMC_ICE13": {
+    "mace-mp-0a": {
+      "MAE_meV": 59.791,
+      "ME_meV": -59.791,
+      "P95_meV": 72.651,
+      "MaxAE_meV": 74.613,
+      "worst_polymorph": "XI",
+      "wrong_sign_count": 0,
+      "mean_shifted_MAE_meV": 6.766,
+      "rel_to_ground_MAE_meV": 14.822,
+      "spearman_rho": 0.9835,
+      "kendall_tau": 0.9487,
+      "predicted_ground_polymorph": "XI",
+      "reference_ground_polymorph": "XI"
+    },
+    "mace-mp-0b3": {
+      "MAE_meV": 204.653,
+      "ME_meV": -204.653,
+      "P95_meV": 212.254,
+      "MaxAE_meV": 212.439,
+      "worst_polymorph": "Ih",
+      "wrong_sign_count": 0,
+      "mean_shifted_MAE_meV": 3.871,
+      "rel_to_ground_MAE_meV": 7.524,
+      "spearman_rho": 0.9945,
+      "kendall_tau": 0.9744,
+      "predicted_ground_polymorph": "XI",
+      "reference_ground_polymorph": "XI"
+    },
+    "mace-mpa-0": {
+      "MAE_meV": 429.397,
+      "ME_meV": -429.397,
+      "P95_meV": 458.627,
+      "MaxAE_meV": 458.849,
+      "worst_polymorph": "Ih",
+      "wrong_sign_count": 0,
+      "mean_shifted_MAE_meV": 18.439,
+      "rel_to_ground_MAE_meV": 29.139,
+      "spearman_rho": 0.9835,
+      "kendall_tau": 0.9487,
+      "predicted_ground_polymorph": "XI",
+      "reference_ground_polymorph": "XI"
+    }
+  },
+  "DMC_ICE13_per_system": {
+    "mace-mp-0a": [
+      {
+        "polymorph": "III",
+        "ref_meV": -710.0,
+        "pred_meV": -776.318,
+        "err_meV": -66.318
+      },
+      {
+        "polymorph": "II",
+        "ref_meV": -709.0,
+        "pred_meV": -763.885,
+        "err_meV": -54.885
+      },
+      {
+        "polymorph": "IV",
+        "ref_meV": -682.0,
+        "pred_meV": -742.211,
+        "err_meV": -60.211
+      },
+      {
+        "polymorph": "IX",
+        "ref_meV": -715.0,
+        "pred_meV": -778.388,
+        "err_meV": -63.388
+      },
+      {
+        "polymorph": "Ih",
+        "ref_meV": -734.0,
+        "pred_meV": -805.343,
+        "err_meV": -71.343
+      },
+      {
+        "polymorph": "VIII",
+        "ref_meV": -640.0,
+        "pred_meV": -701.0,
+        "err_meV": -61.0
+      },
+      {
+        "polymorph": "VII",
+        "ref_meV": -629.0,
+        "pred_meV": -668.792,
+        "err_meV": -39.792
+      },
+      {
+        "polymorph": "VI",
+        "ref_meV": -686.0,
+        "pred_meV": -740.175,
+        "err_meV": -54.175
+      },
+      {
+        "polymorph": "XIII",
+        "ref_meV": -702.0,
+        "pred_meV": -762.443,
+        "err_meV": -60.443
+      },
+      {
+        "polymorph": "XIV",
+        "ref_meV": -695.0,
+        "pred_meV": -747.86,
+        "err_meV": -52.86
+      },
+      {
+        "polymorph": "XI",
+        "ref_meV": -739.0,
+        "pred_meV": -813.613,
+        "err_meV": -74.613
+      },
+      {
+        "polymorph": "XVII",
+        "ref_meV": -723.0,
+        "pred_meV": -787.992,
+        "err_meV": -64.992
+      },
+      {
+        "polymorph": "XV",
+        "ref_meV": -684.0,
+        "pred_meV": -737.268,
+        "err_meV": -53.268
+      }
+    ],
+    "mace-mp-0b3": [
+      {
+        "polymorph": "III",
+        "ref_meV": -710.0,
+        "pred_meV": -916.917,
+        "err_meV": -206.917
+      },
+      {
+        "polymorph": "II",
+        "ref_meV": -709.0,
+        "pred_meV": -915.276,
+        "err_meV": -206.276
+      },
+      {
+        "polymorph": "IV",
+        "ref_meV": -682.0,
+        "pred_meV": -884.805,
+        "err_meV": -202.805
+      },
+      {
+        "polymorph": "IX",
+        "ref_meV": -715.0,
+        "pred_meV": -920.806,
+        "err_meV": -205.806
+      },
+      {
+        "polymorph": "Ih",
+        "ref_meV": -734.0,
+        "pred_meV": -946.439,
+        "err_meV": -212.439
+      },
+      {
+        "polymorph": "VIII",
+        "ref_meV": -640.0,
+        "pred_meV": -839.527,
+        "err_meV": -199.527
+      },
+      {
+        "polymorph": "VII",
+        "ref_meV": -629.0,
+        "pred_meV": -826.693,
+        "err_meV": -197.693
+      },
+      {
+        "polymorph": "VI",
+        "ref_meV": -686.0,
+        "pred_meV": -887.256,
+        "err_meV": -201.256
+      },
+      {
+        "polymorph": "XIII",
+        "ref_meV": -702.0,
+        "pred_meV": -907.799,
+        "err_meV": -205.799
+      },
+      {
+        "polymorph": "XIV",
+        "ref_meV": -695.0,
+        "pred_meV": -895.818,
+        "err_meV": -200.818
+      },
+      {
+        "polymorph": "XI",
+        "ref_meV": -739.0,
+        "pred_meV": -951.13,
+        "err_meV": -212.13
+      },
+      {
+        "polymorph": "XVII",
+        "ref_meV": -723.0,
+        "pred_meV": -931.368,
+        "err_meV": -208.368
+      },
+      {
+        "polymorph": "XV",
+        "ref_meV": -684.0,
+        "pred_meV": -884.657,
+        "err_meV": -200.657
+      }
+    ],
+    "mace-mpa-0": [
+      {
+        "polymorph": "III",
+        "ref_meV": -710.0,
+        "pred_meV": -1155.7,
+        "err_meV": -445.7
+      },
+      {
+        "polymorph": "II",
+        "ref_meV": -709.0,
+        "pred_meV": -1142.813,
+        "err_meV": -433.813
+      },
+      {
+        "polymorph": "IV",
+        "ref_meV": -682.0,
+        "pred_meV": -1112.464,
+        "err_meV": -430.464
+      },
+      {
+        "polymorph": "IX",
+        "ref_meV": -715.0,
+        "pred_meV": -1158.824,
+        "err_meV": -443.824
+      },
+      {
+        "polymorph": "Ih",
+        "ref_meV": -734.0,
+        "pred_meV": -1192.849,
+        "err_meV": -458.849
+      },
+      {
+        "polymorph": "VIII",
+        "ref_meV": -640.0,
+        "pred_meV": -1028.421,
+        "err_meV": -388.421
+      },
+      {
+        "polymorph": "VII",
+        "ref_meV": -629.0,
+        "pred_meV": -1018.965,
+        "err_meV": -389.965
+      },
+      {
+        "polymorph": "VI",
+        "ref_meV": -686.0,
+        "pred_meV": -1098.504,
+        "err_meV": -412.504
+      },
+      {
+        "polymorph": "XIII",
+        "ref_meV": -702.0,
+        "pred_meV": -1133.368,
+        "err_meV": -431.368
+      },
+      {
+        "polymorph": "XIV",
+        "ref_meV": -695.0,
+        "pred_meV": -1118.185,
+        "err_meV": -423.185
+      },
+      {
+        "polymorph": "XI",
+        "ref_meV": -739.0,
+        "pred_meV": -1197.479,
+        "err_meV": -458.479
+      },
+      {
+        "polymorph": "XVII",
+        "ref_meV": -723.0,
+        "pred_meV": -1175.532,
+        "err_meV": -452.532
+      },
+      {
+        "polymorph": "XV",
+        "ref_meV": -684.0,
+        "pred_meV": -1097.053,
+        "err_meV": -413.053
+      }
+    ]
+  },
+  "rankings": {
+    "X23_by_MAE": [
+      "mace-mp-0a",
+      "mace-mp-0b3",
+      "mace-mpa-0"
+    ],
+    "X23_by_P95": [
+      "mace-mp-0a",
+      "mace-mp-0b3",
+      "mace-mpa-0"
+    ],
+    "X23_by_MaxAE": [
+      "mace-mp-0a",
+      "mace-mp-0b3",
+      "mace-mpa-0"
+    ],
+    "X23_by_WrongSign": [
+      "mace-mp-0b3",
+      "mace-mpa-0",
+      "mace-mp-0a"
+    ],
+    "X23_by_Spearman": [
+      "mace-mp-0a",
+      "mace-mp-0b3",
+      "mace-mpa-0"
+    ],
+    "DMC_ICE13_by_MAE": [
+      "mace-mp-0a",
+      "mace-mp-0b3",
+      "mace-mpa-0"
+    ],
+    "DMC_ICE13_by_P95": [
+      "mace-mp-0a",
+      "mace-mp-0b3",
+      "mace-mpa-0"
+    ],
+    "DMC_ICE13_by_MaxAE": [
+      "mace-mp-0a",
+      "mace-mp-0b3",
+      "mace-mpa-0"
+    ],
+    "DMC_ICE13_by_MeanShiftedMAE": [
+      "mace-mp-0b3",
+      "mace-mp-0a",
+      "mace-mpa-0"
+    ],
+    "DMC_ICE13_by_Spearman": [
+      "mace-mp-0b3",
+      "mace-mp-0a",
+      "mace-mpa-0"
+    ],
+    "DMC_ICE13_by_Kendall": [
+      "mace-mp-0b3",
+      "mace-mp-0a",
+      "mace-mpa-0"
+    ]
+  }
+}
